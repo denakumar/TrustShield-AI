@@ -4,6 +4,14 @@ Run `npm run release` with Node 24 and Chromium. The suite covers synthetic merc
 
 Before a production rollout, test native installation and memory use on an entry-level Android device. Validate representative printed codes with consent. Synthetic codes exercise the 26.01 UPI layout only. No certification or recovery guarantee is implied.
 
+## Phone checks before release
+
+The automated tests exercise Chromium installability, a simulated install event, three perspective angles and an 8 MP JPEG with simulated rotation, reduced contrast and a reported device memory of 2 GB. That setting selects the smaller image budget. It does not constrain browser memory or measure Android performance. The browser may allocate extra memory for decoding, especially if a header is unavailable or unusually long.
+
+1. Install the packaged build from an HTTPS test origin under its own scope. Verify the launcher opens the standalone app and hides Install. Wait for offline readiness, select each regional OCR pack once online, then enable airplane mode and relaunch.
+2. Print [merchant-print.svg](merchant-print.svg) on A4 at actual size. Use only TrustShield. Photograph each fictional code straight on and at an angle. Confirm the fixed amount, mismatch warning, open amount and damaged-code warning. Regenerate the sheet with `node print-test.js`.
+3. On a 2–3 GB Android phone, alternate QR and screenshot scans ten times, including changing the input mid-scan. Check for stale results, reloads, crashes and rising memory after idle periods. Verify all three existing OCR languages. Record device, browser, peak memory and outcomes only. Do not retain personal images or identifiers.
+
 ## Historical 1.0.0 release checks
 
 The candidate includes all stages from the 0.9 series. Merging it into main runs the Pages deployment workflow. Publishing is separate from these checks.

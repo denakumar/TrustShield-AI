@@ -26,10 +26,24 @@ async function run(){
  try{
   browser=await chromium.launch(process.env.TRUSTSHIELD_BROWSER==='chrome'?{channel:'chrome'}:process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{})
   const page=await browser.newPage({viewport:{width:360,height:780}})
+  await page.addInitScript(()=>{
+   Object.defineProperty(navigator,'deviceMemory',{value:2})
+   const decode=window.createImageBitmap.bind(window)
+   window.createImageBitmap=async(...args)=>{
+    const image=await decode(...args)
+    window.decodedPixels=image.width*image.height
+    return image
+   }
+  })
   page.setDefaultTimeout(15000)
   const url='http://127.0.0.1:'+server.address().port+root
   await page.goto(url)
   await page.waitForSelector('#localOnly:has-text("Offline ready")')
+  const session=await page.context().newCDPSession(page)
+  const {installabilityErrors:errors}=await session.send('Page.getInstallabilityErrors')
+  assert.deepEqual(errors,[])
+  await session.detach()
+  console.log('PASS: Chromium installability checks')
   assert.deepEqual(packs,['eng.traineddata.gz'])
   await page.selectOption('#language','1')
   assert.equal(await page.inputValue('#imageLanguage'),'eng')
@@ -44,6 +58,22 @@ async function run(){
   await page.click('#installApp')
   assert.equal(await page.evaluate(()=>window.prompts),1)
   assert.ok(await page.isHidden('#installApp'))
+  await page.evaluate(()=>{
+   window.dispatchEvent(new Event('beforeinstallprompt',{cancelable:true}))
+   window.dispatchEvent(new Event('appinstalled'))
+  })
+  assert.ok(await page.isHidden('#installApp'))
+  assert.equal(await page.evaluate(async()=>{
+   const canvas=document.createElement('canvas')
+   canvas.width=361;canvas.height=593
+   for(const type of ['image/jpeg','image/webp','image/png']){
+    const file=await new Promise(resolve=>canvas.toBlob(resolve,type))
+    const size=imageSize(await file.arrayBuffer())
+    if(file.type!==type||size?.[0]!==361||size?.[1]!==593)return false
+   }
+   try{scanScale(4000,4001,2000000);return false}catch{}
+   return scanScale(4000,4000,2000000)<.36
+  }),true)
   disconnected=true;await page.context().setOffline(true)
   await page.selectOption('#imageLanguage','tam+eng')
   await page.waitForSelector('#packState:has-text("Connect once")')
@@ -97,6 +127,24 @@ async function run(){
   await page.waitForSelector('#signals li:has-text("₹49.50")')
   assert.match(await page.textContent('#directive'),/Merchant QR/)
   assert.ok(await page.evaluate(()=>document.querySelector('#compare').open))
+  // A large compressed photograph with contrast loss, rotation and paper margins.
+  const photo=await page.evaluate(async data=>{
+   const img=new Image()
+   img.src='data:image/png;base64,'+data
+   await img.decode()
+   const c=document.createElement('canvas')
+   c.width=3264;c.height=2448
+   const ctx=c.getContext('2d')
+   ctx.fillStyle='#eee';ctx.fillRect(0,0,c.width,c.height)
+   ctx.translate(1632,1224);ctx.rotate(.16);ctx.globalAlpha=.75
+   ctx.drawImage(img,-800,-800,1600,1600)
+   return c.toDataURL('image/jpeg',.65).split(',')[1]
+  },paper.toString('base64'))
+  await page.click('#clear')
+  await page.setInputFiles('#qr',{name:'paper.jpg',mimeType:'image/jpeg',buffer:Buffer.from(photo,'base64')})
+  await page.waitForSelector('#signals li:has-text("₹49.50")')
+  assert.ok(await page.evaluate(()=>decodedPixels>0&&decodedPixels<=1200000))
+  console.log('PASS: 8 MP merchant photo under reduced pixel budget')
   const image=await QR.toBuffer('upi://pay?pa=demo@fictional.invalid&am=6')
   await page.setInputFiles('#qr',{name:'fixture.png',mimeType:'image/png',buffer:image})
   await page.waitForSelector('#level:has-text("Payment details")')
@@ -111,6 +159,9 @@ async function run(){
   await page.waitForSelector('#level:has-text("High concern")',{timeout:90000})
   assert.match(await page.inputValue('#msg'),/OTP/i)
   await require('./regional-test')(page)
+  await page.waitForFunction(()=>document.querySelector('#panel').getAttribute('aria-busy')!=='true')
+  assert.equal(page.workers().length,0)
+  console.log('PASS: PNG, WebP and JPEG sizing, image limits and worker cleanup')
   console.log('PASS: install event, lazy regional models, offline BharatQR, reload, private share, escaped input and offline QR and OCR')
  }finally{await browser?.close();server.close()}
 }

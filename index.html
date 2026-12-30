@@ -216,6 +216,7 @@ function merchantFields(input){
     paymentCRC(input.slice(0,-4))!==tags.get('63'))throw Error('QR checksum failed.')
  if(tags.get('53')!=='356'||tags.has('58')&&tags.get('58')!=='IN')throw Error('Only Indian rupee QR codes are supported.')
  const account=readTLV(tags.get('26')||'')
+ if(account.get('00')!=='A000000524')throw Error('Unsupported merchant account format.')
  const id=account.get('01')
  for(const [key,value] of tags){
   if(Number(key)<27||Number(key)>51)continue
@@ -1076,21 +1077,66 @@ function pixelsInWorker({data:pixels,width,height},qr){
   worker.postMessage({pixels,width,height,libraryURL:qr?new URL('qr.js',location.href).href:null},[pixels.buffer])
  }).finally(()=>URL.revokeObjectURL(url))
 }
+// Inspect bounded headers before creating a full bitmap on phones.
+function imageSize(bytes){
+ const view=new DataView(bytes)
+ const u8=i=>view.getUint8(i),u16=i=>view.getUint16(i)
+ if(bytes.byteLength<24)return
+ if(view.getUint32(0)===0x89504e47&&view.getUint32(12)===0x49484452)
+  return [view.getUint32(16),view.getUint32(20)]
+ if(view.getUint32(0)===0x52494646&&view.getUint32(8)===0x57454250&&bytes.byteLength>=30){
+  const kind=view.getUint32(12)
+  const size=i=>view.getUint16(i,true)
+  if(kind===0x56503858)return [1+size(24)+65536*u8(26),1+size(27)+65536*u8(29)]
+  if(kind===0x56503820)return [size(26)&16383,size(28)&16383]
+  if(kind===0x5650384c){
+   const bits=view.getUint32(21,true)
+   return [(bits&16383)+1,((bits>>>14)&16383)+1]
+  }
+ }
+ if(u16(0)!==0xffd8)return
+ for(let p=2;p+8<bytes.byteLength&&u8(p)===255;){
+  const marker=u8(p+1)
+  if(marker===255){p++;continue}
+  if(marker===0xda||marker===0xd9||u16(p+2)<2)return
+  if(marker>=0xc0&&marker<=0xcf&&![0xc4,0xc8,0xcc].includes(marker))return [u16(p+7),u16(p+5)]
+  p+=2+u16(p+2)
+ }
+}
+function scanScale(w,h,limit){
+ if(!w||!h||w*h>16000000)throw Error('Crop the image to under 16 megapixels.')
+ return Math.min(1,Math.sqrt(limit/(w*h)),4096/Math.max(w,h))
+}
 async function extract(file,qr,ticket,language){
  const stale=()=>ticket!==revision
  if(file.size>8000000||!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Choose a PNG, JPEG or WebP under 8 MB.')
- const bitmap=await createImageBitmap(file)
+ const compact=(navigator.deviceMemory||8)<=4
+ const limit=compact?(qr?1200000:2000000):(qr?2400000:4000000)
+ const size=imageSize(await file.slice(0,262144).arrayBuffer())
+ if(stale())return
+ const options={}
+ if(size){
+  const factor=scanScale(...size,limit)
+  if(factor<1){
+   // Supplying one axis preserves aspect ratio even with EXIF orientation.
+   const axis=size[0]>size[1]?'resizeHeight':'resizeWidth'
+   options[axis]=Math.max(1,Math.floor(Math.min(...size)*factor))
+   options.resizeQuality='high'
+  }
+ }
+ const bitmap=await createImageBitmap(file,options)
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
  try{
   if(stale())return
-  if(bitmap.width*bitmap.height>16000000)throw Error('Crop the image to under 16 megapixels.')
-  // Bound both the RGBA buffer and the extra working copies used by OCR/jsQR.
-  const limit=qr?2400000:4000000
-  const scale=Math.min(1,Math.sqrt(limit/(bitmap.width*bitmap.height)),4096/Math.max(bitmap.width,bitmap.height))
+  const scale=scanScale(bitmap.width,bitmap.height,limit)
   canvas.width=Math.max(1,Math.floor(bitmap.width*scale))
   canvas.height=Math.max(1,Math.floor(bitmap.height*scale))
   ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
  }finally{bitmap.close()}
+ try{return await scanCanvas(canvas,ctx,qr,stale,language)}
+ finally{canvas.width=canvas.height=0}
+}
+async function scanCanvas(canvas,ctx,qr,stale,language){
  if(qr){
   const codes=await pixelsInWorker(ctx.getImageData(0,0,canvas.width,canvas.height),true)
   if(!codes.length)throw Error('No readable QR. Crop to one clear payment code.')
@@ -1114,18 +1160,18 @@ async function extract(file,qr,ticket,language){
  }
  finally{await worker.terminate()}
 }
-// Queue OCR so a superseded worker is terminated before another model is created.
-let ocrQueue=Promise.resolve()
-function queuedOCR(file,current,language){
- const job=ocrQueue.then(async()=>{
+// Keep one image job in memory at a time, including rapid QR / OCR switches.
+let imageQueue=Promise.resolve()
+function queuedImage(file,current,language,qr){
+ const job=imageQueue.then(async()=>{
   if(current!==revision)return
-  if(!await packPromise&&current===revision){
+  if(!qr&&!await packPromise&&current===revision){
    packPromise=preparePack()
    if(!await packPromise)throw Error(tr('packMissing'))
   }
-  if(current===revision)return extract(file,false,current,language)
+  if(current===revision)return extract(file,qr,current,language)
  })
- ocrQueue=job.catch(()=>{})
+ imageQueue=job.catch(()=>{})
  return job
 }
 async function readFile(input,qr){
@@ -1139,7 +1185,7 @@ async function readFile(input,qr){
  try{
   const selected=el('imageLanguage').value
   const language=imageLanguages.includes(selected)?selected:'eng'
-  let result=await (qr?extract(file,true,current,language):queuedOCR(file,current,language))
+  let result=await queuedImage(file,current,language,qr)
   if(current!==revision)return
   if(qr&&Array.isArray(result)){
    if(result.length>1){

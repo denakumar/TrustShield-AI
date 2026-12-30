@@ -7,8 +7,8 @@ const context={jsQR}
 vm.runInNewContext(html.slice(html.indexOf('function rectifyQR'),html.indexOf('// Run expensive pixel')),context)
 const width=640,height=540
 const sample='upi://pay?pa=sample@fictional.invalid&am=31'
-function tilt(ratio){
- const {modules}=QR.create(sample,{errorCorrectionLevel:'H'})
+function tilt(ratio,value=sample){
+ const {modules}=QR.create(value,{errorCorrectionLevel:'H'})
  const pixels=new Uint8ClampedArray(width*height*4).fill(255)
  for(let y=0;y<460;y++){
   const t=y/460,span=ratio+(1-ratio)*t
@@ -33,6 +33,13 @@ if(require.main===module){
   if(!direct)recovered++
  }
  assert.ok(recovered>0)
+ const merchant=require('./merchant-fixtures.json')[0]
+ for(const ratio of [.5,.65,.8]){
+  const pixels=tilt(ratio,merchant)
+  const result=jsQR(pixels,width,height)||context.rectifyQR(pixels,width,height)
+  assert.equal(result?.data===merchant,true)
+ }
+ console.log('PASS: 3 tilted merchant QR views')
  assert.equal(context.rectifyQR(new Uint8ClampedArray(40*40*4).fill(255),40,40),null)
  assert.equal(context.rectifyQR(new Uint8ClampedArray(40*40*4),40,40),null)
  console.log('PASS: 10 synthetic perspective angles, '+recovered+' extra decodes and two blank images')

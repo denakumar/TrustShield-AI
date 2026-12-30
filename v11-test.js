@@ -11,6 +11,8 @@ assert.equal(payment(open).price,undefined)
 assert.equal(payment(open).name,'கடை')
 for(const code of [...invalid,valid.slice(0,-8),valid.replace('49.50','49.51'),valid+'5901X','00020126'])assert.throws(()=>payment(code))
 for(const tlv of ['0100','0002X','ab01X','0101A0101B'])assert.throws(()=>readTLV(tlv))
+const wrongScheme=valid.replace('A000000524','B000000524').slice(0,-4)
+assert.throws(()=>payment(wrongScheme+paymentCRC(wrongScheme)),/Unsupported merchant/)
 const headers=['Forwarded\n','Forwarded many times\n','This message was forwarded\n','[10:45 AM, 30/12/2026] +91 90000 00000: ','30/12/2026, 10:45 - Example Sender: ']
 for(const prefix of headers){
  assert.equal(messageBody(prefix+valid),valid)

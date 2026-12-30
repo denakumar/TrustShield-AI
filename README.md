@@ -6,7 +6,11 @@
 
 Paste a forwarded message or upload a merchant QR image. The scanner skips common chat timestamps and forwarding labels. Enter a sender separately if you want the sender check. New warnings cover paid review tasks, intrusive loan offers and threatening smart meter callbacks.
 
-For BharatQR, the scanner supports a subset of EMV merchant codes starting with `000201`. It reads a UPI ID in 26.01, INR currency 356 in tag 53 and an optional amount in tag 54. A valid checksum detects accidental changes but cannot establish who owns a code. Unsupported layouts require manual verification.
+For BharatQR, the scanner supports a subset of EMV merchant codes starting with `000201`. It checks the account identifier A000000524 in 26.00 and reads a UPI ID in 26.01, INR currency 356 in tag 53 and an optional amount in tag 54. A valid checksum detects accidental changes but cannot establish who owns a code. Unsupported layouts require manual verification.
+
+For physical testing, use the [printable A4 test sheet](merchant-print.svg) with the [phone checks](RELEASE.md). It contains fictional merchant codes. Open them only in TrustShield.
+
+On devices reporting 4 GB of memory or less, the scanner limits the working canvas to 1.2 megapixels for QR and 2 megapixels for OCR. Crop around small text or distant QR codes for better results.
 
 If you already paid, open the recovery checklist for reporting, bank contact and receipt details. In supported browsers, the install button appears when the browser offers installation.
 

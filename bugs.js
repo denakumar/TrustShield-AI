@@ -64,6 +64,11 @@ async function run(){
  const second=c.readFile(input(),false)
  await Promise.all([first,second])
  check(peakWorkers===1&&activeWorkers===0,'OCR jobs never overlap')
+ const previous=c.readFile(input(),false)
+ await new Promise(resolve=>setImmediate(resolve))
+ const next=c.readFile(input(),true)
+ await Promise.all([previous,next])
+ check(peakWorkers===1&&activeWorkers===0,'QR waits for OCR cleanup')
  if(failed)process.exitCode=1
 }
 run().catch(e=>{console.error(e);process.exitCode=1})
