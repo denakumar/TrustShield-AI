@@ -85,3 +85,14 @@ On the published site, a 360 × 800 viewport showed the bank alert warning in
 English, Tamil and Hindi without horizontal overflow. Verified reset at desktop width.
 Based on the missed synthetic impersonation cases, added a persistent reminder to
 call a known number. This UI change leaves the evaluated classifier unchanged.
+
+## v0.6.0 · 30 December 2026
+
+Codex (GPT-6 based) moved model training out of browser startup, added an English
+promotional signal and a multilingual rule for changed numbers combined with requests
+for money or help. The app contains aggregate weights, no UCI messages. Compared
+21 alternating timed trials in Node. The previous detector is preserved in
+baseline-v05.js. Added verification of primary weights and normalized Windows line
+endings after the first comparison exposed a formatting mismatch.
+See EFFICIENCY.md for methodology, limitations and the additional false alarms.
+Browser coverage now distinguishes a promotional warning from an impersonation alert.

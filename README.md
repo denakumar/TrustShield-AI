@@ -2,7 +2,15 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
 
-## Run v0.5.0
+## v0.6.0 · On-device screening
+
+[Performance and limitations](EFFICIENCY.md) · [Automated tests](https://github.com/denakumar/TrustShield-AI/actions)
+
+The browser loads precomputed weights. A second model identifies potential English
+promotions without escalating them to high concern. A new number paired with a
+request for help triggers an impersonation warning. Always verify through a known channel.
+
+## Run v0.6.0
 Open index.html directly for message checks, text masking, pasted UPI links and the quiz.
 For image features download the source ZIP, extract, open a terminal in the folder with
 package.json and use Node.js 24 or newer.
@@ -43,7 +51,7 @@ local device voice. Ask family previews a fixed message without scan data. You c
 the recipient through system sharing or paste the draft yourself. No contact list is read.
 India financial fraud help uses [the national portal](https://cybercrime.gov.in/) and 1930.
 
-At startup the app builds 1,024 synthetic examples from 128 clauses and eight
+The original training script builds 1,024 synthetic examples from 128 clauses and eight
 context prefixes per language, balanced equally between classes. Inspect templates in
 index.html. A naive Bayes classifier uses distinct words, add-one smoothing, a
 stop list and a minimum of two supporting words with log odds over 1.65.
@@ -56,7 +64,7 @@ GitHub Pages uses GitHub Actions. Push to main or run Offline scanner checks man
 After tests pass, build.js copies the scanner and local assets into an empty dist/
 directory. Only main deploys the static site. See the Actions job for the published URL.
 
-## v0.5.0 evaluation
+## Historical v0.5.0 evaluation
 Run `node evaluate.js` to reproduce [METRICS.md](METRICS.md).
 The [80 new cases](fresh.txt) compare both engines after the
 [detector freeze](https://github.com/denakumar/TrustShield-AI/commit/93699bcae608917c3223c080daf25ded65fd1673).
@@ -71,7 +79,7 @@ The responsive scanner includes separate text, screenshot and payment QR control
 Run `node smoke.js "path-to-chromium"` for basic local browser checks without npm.
 Use the Playwright suite above for actual 390px and desktop widths plus image recognition.
 
-## External screening check
+## Historical v0.5 external screening check
 [Results for 5,574 public SMS messages](EXTERNAL.md) show that even the broader
 threshold missed 468 of 747 spam messages. Always verify identity separately.
 The corpus labels spam, not verified scams. It cannot establish real-world fraud accuracy.

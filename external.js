@@ -1,7 +1,7 @@
 // Run with an extracted UCI SMSSpamCollection file outside the repository.
 const fs=require('node:fs'),vm=require('node:vm')
 const ctx={}
-vm.runInNewContext(fs.readFileSync(__dirname+'/index.html','utf8').split('<script id="engine">')[1].split('</script>')[0],ctx)
+vm.runInNewContext(fs.readFileSync(__dirname+'/baseline-v05.js','utf8'),ctx)
 function external(raw,analyze){
  const rows=raw.trimEnd().split(/\r?\n/).map(s=>{
  const i=s.indexOf('\t')

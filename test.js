@@ -69,3 +69,10 @@ for(const input of ['Never share a code. Send me your PIN','Forward this verific
 assert.equal(c.analyze('Deposit successfully credited').flags.length,0)
 assert.equal(c.analyze('Pay now').high,false)
 console.log('PASS: multilingual requests, negated advice and receipt context')
+
+for(const s of ['I lost my phone, please send rent','புதிய எண் அவசர உதவி வேண்டும்','नए नंबर से बोल रहा हूं मदद करो','pudhu number kaasu kudu'])assert.ok(c.analyze(s).high)
+assert.equal(c.analyze('Here is my new number').high,false)
+const promo=c.analyze('Free mobile ringtone text club weekly optout')
+assert.ok(promo.flags.some(s=>s.startsWith('Possible bulk')))
+assert.equal(promo.high,false)
+console.log('PASS: identity changes and separate promotional signal')

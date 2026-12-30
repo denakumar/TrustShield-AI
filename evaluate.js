@@ -6,7 +6,7 @@ function engine(code){
  vm.runInNewContext(code+'\nthis.training=corpus.flat();this.groups=corpus.map(a=>a.length);this.stems=typeof templates==="undefined"?[]:templates.flatMap(g=>g.slice(1).flatMap(x=>x.split("|")))',ctx)
  return ctx
 }
-const current=engine(read('index.html').split('<script id="engine">')[1].split('</script>')[0])
+const current=engine(read('baseline-v05.js'))
 const old=engine(read('baseline-v04.js'))
 assert.equal(new Set(current.training.map(norm)).size,1024)
 assert.equal(current.groups.join(','),'512,512')
