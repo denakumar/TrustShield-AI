@@ -2,9 +2,22 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
 
+## v0.9.0 · Mobile safety reports
+
+Paste text or import a screenshot or QR. Add a sender only if you know the actual sender ID. The optional sender check combines account instructions with a personal-looking number. It cannot authenticate anyone. The scanner also checks traffic-fine app requests, SIM forwarding, trading groups, blackmail, selected lookalike domains and UPI references, links and recurring terms. These checks are heuristics. Always verify the recipient and payment type yourself.
+
+Red, amber and teal reports include symbols and instructions in English, Tamil and Hindi. Reports for high concern link to 1930 and the Indian reporting portal. Review the redacted preview for missed details before copying. Family sharing uses a separate generic message. Voice uses local voices only. If unavailable, the app displays numbered steps.
+
+### Offline build
+
+Install development dependencies with npm install --ignore-scripts and run node build.js with an empty dist folder. Serve dist over HTTPS or localhost. Wait for the offline-ready indicator before disconnecting. The first load caches roughly 32 MiB including English OCR and optional model assets. Browser storage eviction can remove these files. The source server and directly opened HTML do not install the offline bundle.
+
+On supported devices, install the packaged app and choose TrustShield from the share menu. The service worker handles text and URL shares up to 6,000 characters by POST. It returns an uncached page, without adding the text to the address. Only use sharing while the app is installed with its worker active. A browser without an active worker could submit the POST to the host. Paste manually for sensitive content. Image imports are local file selections. QR scanning tries up to six codes and lets you choose a result. Overlapping codes and severely distorted photos may need cropping.
+
+Run node offline-test.js after building with Chromium installed. The synthetic challenge is regression coverage. Two previously missed examples were used to refine this version. Test results do not estimate real-world accuracy.
 ## v0.8.0 · Context and payment checks
 
-Run Analyze, then Local intent check for an optional on-device ONNX comparison.
+Run Analyze, then Check for other warning signs for an optional on-device ONNX comparison.
 It downloads the runtime and tiny model from this site. The model uses eight
 hand-authored concept features and three INT8 prototype vectors. The initial scan
 works without WASM. See [validation](CONTEXT.md).
@@ -27,7 +40,7 @@ The browser loads precomputed weights. A second model identifies potential Engli
 promotions without escalating them to high concern. A new number paired with a
 request for help triggers an impersonation warning. Always verify through a known channel.
 
-## Run v0.8.0
+## Run v0.9.0
 Open index.html directly for message checks, text masking, pasted UPI links and the quiz.
 For image features download the source ZIP, extract, open a terminal in the folder with
 package.json and use Node.js 24 or newer.

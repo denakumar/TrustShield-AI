@@ -1,0 +1,63 @@
+// Run after node build.js. Serve the packaged app at a Pages-style subpath.
+const http=require('node:http'),fs=require('node:fs'),assert=require('node:assert/strict')
+const {chromium}=require('playwright'),QR=require('qrcode')
+const root='/TrustShield-AI/'
+const files=new Set(fs.readdirSync('dist',{recursive:true}).map(s=>s.replaceAll('\\','/')))
+const requests=[]
+const server=http.createServer((req,res)=>{
+ const name=req.url.slice(root.length)||'index.html'
+ requests.push(req.method)
+ if(!req.url.startsWith(root)||!files.has(name)||req.method!=='GET'){res.writeHead(404);return res.end()}
+ res.setHeader('Content-Type',name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('js')?'text/javascript':name.endsWith('json')?'application/manifest+json':name.endsWith('wasm')?'application/wasm':'application/octet-stream')
+ fs.createReadStream('dist/'+name).pipe(res)
+})
+async function run(){
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+ let browser
+ try{
+  browser=await chromium.launch(process.env.TRUSTSHIELD_BROWSER==='chrome'?{channel:'chrome'}:process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{})
+  const page=await browser.newPage({viewport:{width:360,height:780}})
+  page.setDefaultTimeout(15000)
+  const url='http://127.0.0.1:'+server.address().port+root
+  await page.goto(url)
+  await page.waitForSelector('#localOnly:has-text("Offline ready")')
+  await page.context().setOffline(true)
+  await page.reload()
+  await page.click('#bank');await page.click('#scan')
+  assert.ok(await page.isVisible('#emergency'))
+  const sample='Send OTP now </textarea><script>window.injected=true</script>'
+  const html=await page.evaluate(async text=>{
+   const response=await fetch('./share',{method:'POST',body:new URLSearchParams({text})})
+   return response.text()
+  },sample)
+  assert.ok(html.includes('&lt;/textarea&gt;'))
+  assert.ok(!html.includes(sample))
+  await page.goto("about:blank")
+  await page.evaluate(([text,url])=>{
+   const form=document.createElement('form')
+   form.action=url+'share';form.method='post'
+   const input=document.createElement('input')
+   input.name='text';input.value=text;form.append(input);document.body.append(form);form.submit()
+  },[sample,url])
+  await page.waitForFunction(()=>document.querySelector('#msg').value.includes('window.injected'))
+  assert.equal(page.url(),url)
+  assert.equal(await page.evaluate(()=>window.injected),undefined)
+  assert.ok(await page.isVisible('#emergency'))
+  assert.ok(!requests.includes('POST'))
+  const image=await QR.toBuffer('upi://pay?pa=demo@fictional.invalid&am=6')
+  await page.setInputFiles('#qr',{name:'fixture.png',mimeType:'image/png',buffer:image})
+  await page.waitForSelector('#level:has-text("Payment details")')
+  const imageText=await page.evaluate(()=>{
+   const canvas=document.createElement('canvas');canvas.width=800;canvas.height=160
+   const ctx=canvas.getContext('2d')
+   ctx.fillStyle='white';ctx.fillRect(0,0,800,160)
+   ctx.fillStyle='black';ctx.font='bold 64px Arial';ctx.fillText('SEND OTP NOW',40,100)
+   return canvas.toDataURL().split(',')[1]
+  })
+  await page.setInputFiles('#photo',{name:'text.png',mimeType:'image/png',buffer:Buffer.from(imageText,'base64')})
+  await page.waitForSelector('#level:has-text("High concern")',{timeout:90000})
+  assert.match(await page.inputValue('#msg'),/OTP/i)
+  console.log('PASS: offline reload, private share, escaped input and offline QR and OCR')
+ }finally{await browser?.close();server.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

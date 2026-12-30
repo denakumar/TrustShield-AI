@@ -17,3 +17,19 @@ for(const name of ['onnxruntime-web','jsqr','tesseract.js','tesseract.js-core','
   fs.copyFileSync(path.join(dir,file),path.join(root,name.replace('/','-')+'-'+file+'.txt'))
  }
 }
+
+// Render the app icon at install sizes, then fingerprint the entire offline bundle.
+const {Resvg}=require('@resvg/resvg-js')
+const icon=fs.readFileSync('shield.svg')
+for(const size of [192,512]){
+ const svg=new Resvg(icon,{fitTo:{mode:'width',value:size}})
+ fs.writeFileSync(path.join(root,'shield-'+size+'.png'),svg.render().asPng())
+}
+for(const name of ['manifest.json','shield.svg'])fs.copyFileSync(name,path.join(root,name))
+const page=path.join(root,'index.html')
+fs.writeFileSync(page,fs.readFileSync(page,'utf8').replace('<!-- install -->','<link rel="manifest" href="manifest.json">'))
+const offline=fs.readdirSync(root,{recursive:true}).filter(name=>fs.statSync(path.join(root,name)).isFile()&&!name.endsWith('.txt')).sort()
+const worker=fs.readFileSync('sw.js','utf8')
+const hash=require('node:crypto').createHash('sha256').update(worker)
+for(const name of offline)hash.update(name).update(fs.readFileSync(path.join(root,name)))
+fs.writeFileSync(path.join(root,'sw.js'),'const version='+JSON.stringify(hash.digest('hex'))+',assets='+JSON.stringify(offline.map(name=>name.split(path.sep).join('/')))+'\n'+worker)

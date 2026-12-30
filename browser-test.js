@@ -4,7 +4,7 @@ async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
  let browser
  try{
-  browser=await chromium.launch(process.env.TRUSTSHIELD_BROWSER==='chrome'?{channel:'chrome'}:{})
+  browser=await chromium.launch(process.env.TRUSTSHIELD_BROWSER==='chrome'?{channel:'chrome'}:process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{})
   const page=await browser.newPage({viewport:{width:390,height:844}})
   const origin='http://127.0.0.1:'+server.address().port
   const external=[]
@@ -14,6 +14,20 @@ async function run(){
    return route.continue()
   })
   await page.goto(origin)
+  assert.ok(await page.locator('.samples button').evaluateAll(nodes=>nodes.every(n=>n.offsetHeight>=44&&n.offsetWidth>=44)))
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>'upi://pay?pa=test@fictional.invalid'}}))
+  await page.click('#paste')
+  assert.ok(await page.locator('#compare').evaluate(n=>n.open))
+  await page.click('#clear')
+  await page.evaluate(()=>delete navigator.clipboard)
+  await page.fill('#sender','+91 90000 00000')
+  await page.fill('#msg','Your SBI account is blocked')
+  await page.click('#scan')
+  assert.ok(await page.isVisible('#emergency a[href="tel:1930"]'))
+  assert.ok(await page.locator('#masked').evaluate(n=>n.readOnly))
+  await page.click('#clear')
+  assert.ok(await page.isHidden('#emergency'))
+  assert.equal(await page.inputValue('#sender'),'')
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await page.click('#bank');await page.click('#scan')
   assert.equal(await page.textContent('#level'),'High concern')
@@ -70,10 +84,25 @@ async function run(){
   await page.fill('#msg','Kindly remit the advance')
   await page.click('#scan')
   await page.click('#semantic')
-  await page.waitForFunction(()=>/ONNX|unavailable/.test(document.querySelector('#meaning').textContent))
-  assert.match(await page.textContent('#meaning'),/Local ONNX .*Advance payment/)
+  await page.waitForFunction(()=>/Additional warning|unavailable/.test(document.querySelector('#meaning').textContent))
+  assert.match(await page.textContent('#meaning'),/Additional warning .*Advance payment/)
   await page.click('#clear')
   const file=buffer=>({name:'sample.png',mimeType:'image/png',buffer})
+  const sources=await Promise.all(['upi://pay?pa=test@fictional.invalid','https://example.invalid'].map(s=>QR.toDataURL(s,{width:240})))
+  const pair=await page.evaluate(async urls=>{
+   const canvas=document.createElement('canvas');canvas.width=600;canvas.height=320
+   const ctx=canvas.getContext('2d')
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,600,320)
+   for(const [i,url] of urls.entries()){
+    const img=new Image();img.src=url;await img.decode()
+    ctx.save();ctx.translate(150+300*i,160);ctx.rotate(.15);ctx.drawImage(img,-120,-120);ctx.restore()
+   }
+   return canvas.toDataURL().split(',')[1]
+  },sources)
+  await page.setInputFiles('#qr',file(Buffer.from(pair,'base64')))
+  await page.waitForSelector('#choices button:nth-child(2)')
+  await page.click('#choices button:has-text("UPI")')
+  assert.equal(await page.textContent('#level'),'Payment details')
   await page.setInputFiles('#qr',file(await QR.toBuffer('upi://pay?pa=demo@fictional.invalid&am=55&cu=INR')))
   await page.waitForSelector('#signals li:has-text("demo@fictional.invalid")')
   const png=await page.evaluate(()=>{
@@ -97,6 +126,7 @@ async function run(){
   await page.route('**/ocr.js',async route=>{await gate;await route.continue()})
   await page.setInputFiles('#photo',file(Buffer.from(png,'base64')))
   await page.waitForSelector('#level:has-text("Reading screenshot")')
+  assert.ok(await page.isVisible("#feedback.busy"))
   await page.selectOption('#language','1')
   release()
   await page.waitForFunction(()=>document.querySelector('#level').textContent==='அதிக ஆபத்து',null,{timeout:90000})

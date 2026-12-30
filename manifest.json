@@ -1,0 +1,20 @@
+{
+  "name": "TrustShield AI",
+  "short_name": "TrustShield",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#006c55",
+  "background_color": "#f2f6f4",
+  "icons": [
+    {"src":"shield.svg","type":"image/svg+xml","sizes":"any"},
+    {"src":"shield-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"shield-512.png","type":"image/png","sizes":"512x512"}
+  ],
+  "share_target": {
+    "action":"./share",
+    "method":"POST",
+    "enctype":"application/x-www-form-urlencoded",
+    "params":{"text":"text","url":"url","title":"title"}
+  }
+}
