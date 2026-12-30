@@ -2,6 +2,14 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
 
+## v0.9.3 · Tamil and Hindi screenshots
+
+Select **Screenshot language** before picking an image. English, Tamil with English, and Hindi with English are available. The default follows the interface until you choose a language manually. An upload keeps its original recognition language even if the interface changes during processing. Change the selection and upload again to retry.
+
+Recognition stays on the device. If the best OCR pass scores below 70 or lacks a confidence score, a result with no other warnings asks you to review the text. Strong warnings remain in place. The threshold is a review aid. It does not establish accuracy. Compare names, amounts and links with the original screenshot. Edit mistakes and scan again.
+
+The browser and offline tests render fictional screenshots using local test fonts. Run `npm run browser` with Chromium installed, then `node build.js` with an empty dist directory and `node offline-test.js`. The fonts are test-only and excluded from the published site.
+
 ## v0.9.2 · Recovery guidance and accessible reports
 
 Open **Already responded? Get help** in the report, even without a scan. Select the action taken to see guidance for payments, credentials, links, apps or screen sharing, lost SIM service or threats. Read aloud uses the selected guidance while expanded. Changing language retains the selection. Clear removes it. Large text increases control sizes and switches to one column for the current page.
@@ -28,7 +36,7 @@ Red, amber and teal reports include symbols and instructions in English, Tamil a
 
 ### Offline build
 
-Install development dependencies with npm install --ignore-scripts and run node build.js with an empty dist folder. Serve dist over HTTPS or localhost. Wait for the offline-ready indicator before disconnecting. The first load caches roughly 32 MiB including English OCR and optional model assets. Browser storage eviction can remove these files. The source server and directly opened HTML do not install the offline bundle.
+Install development dependencies with npm install --ignore-scripts and run node build.js with an empty dist folder. Serve dist over HTTPS or localhost. Wait for the offline-ready indicator before disconnecting. The first load caches roughly 34 MiB including English, Tamil and Hindi OCR and optional model assets. Browser storage eviction can remove these files. The source server and directly opened HTML do not install the offline bundle.
 
 On supported devices, install the packaged app and choose TrustShield from the share menu. The service worker handles text and URL shares up to 6,000 characters by POST. It returns an uncached page, without adding the text to the address. Only use sharing while the app is installed with its worker active. A browser without an active worker could submit the POST to the host. Paste manually for sensitive content. Image imports are local file selections. QR scanning tries up to six codes and lets you choose a result. Overlapping codes and severely distorted photos may need cropping.
 
@@ -74,14 +82,14 @@ come from the local server. Stop with Ctrl+C. No credentials or API keys require
 ## Try it with fictional inputs
 1. Choose Bank alert, then Analyze. Review the warning and masked text. Edit the original to reset.
 2. Choose UPI mismatch. Compare ₹499 against ₹99. Change expected amount to 499 and analyze again.
-3. Choose one clear payment QR image or a screenshot of English text (PNG/JPEG/WebP up to 8 MB and 16 MP).
+3. Choose one clear payment QR image or a screenshot of English, Tamil or Hindi text (PNG/JPEG/WebP up to 8 MB and 16 MP).
    Check the extracted text for recognition errors. No camera or money transfer is involved.
 4. Open Scam Academy to practice responding to a refund request.
 
 ## Limitations
 Rule-based signals are uncalibrated. A secret request, two signals, or a strong experimental match outside ordinary contexts can raise high concern.
 False alarms and missed threats are possible. Limited Tamil, Hindi and Tanglish triggers.
-English OCR via Tesseract.js. jsQR decodes one QR. Only simple upi://pay links are supported.
+Tesseract.js reads English, Tamil and Hindi. The QR scanner can show multiple choices. Only simple upi://pay links are supported.
 ID, claimed name and amount come from the link. Other payment conditions and signatures
 are not checked. Matching fields cannot authenticate a recipient. Never rely on a scan alone.
 

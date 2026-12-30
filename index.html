@@ -102,12 +102,22 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 .easy .hero svg{display:none}
 .easy #easy[aria-pressed=true]:before{content:"✓ "}
 @media(forced-colors:active){mark{outline:2px solid Highlight}}
+#imageOptions{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+#imageLanguage{min-width:0;max-width:100%;flex:1 1 170px}
+.easy #imageOptions{font-size:19px}
+@media(max-width:540px){#imageLanguage{font-size:16px}}
 </style>
 <header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><select id="language" aria-label="Language"><option value="0">English</option><option value="1">தமிழ்</option><option value="2">हिन्दी</option></select><small id="localOnly">● On-device checks</small><button id="easy" aria-pressed="false">Large text</button></header>
 <div class="hero"><div><h1 id="title">Think before <em>you trust.</em></h1>
 <p id="intro">Spot suspicious messages, compare UPI details and mask private information.</p>
 </div><svg viewBox="0 0 240 142" aria-hidden="true"><g fill="none" stroke="#badbcf"><ellipse cx="122" cy="74" rx="105" ry="44" transform="rotate(-20 122 74)"/><circle cx="122" cy="71" r="66" stroke-dasharray="3 6"/></g><rect x="47" y="30" width="132" height="82" rx="14" fill="white" stroke="#b4d6cb"/><path d="M66 52H148M66 69H120M66 86H98" stroke="#a6d7c7" stroke-width="8" stroke-linecap="round"/><path d="M157 43L198 58V78Q198 108 157 128Q116 108 116 78V58Z" fill="#00755b"/><path d="M139 82L152 94L177 69" stroke="#cbffe5" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><circle cx="27" cy="93" r="6" fill="#ffa763"/><circle cx="209" cy="31" r="5" fill="#00755b"/></svg></div><main><section><h2><label id="heading" for="msg">Message or UPI link</label></h2>
-<div class="tools"><button id="paste">Paste message</button><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="M3 19L13 11L21 18"/></svg><span id="photoLabel">Screenshot · EN</span><input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20v1M21 14v1"/></svg><span id="qrLabel">Payment QR</span><input type="file" id="qr" accept="image/png,image/jpeg,image/webp"></label></div>
+<div class="tools"><button id="paste">Paste message</button><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="M3 19L13 11L21 18"/></svg><span id="photoLabel">Screenshot</span><input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20v1M21 14v1"/></svg><span id="qrLabel">Payment QR</span><input type="file" id="qr" accept="image/png,image/jpeg,image/webp"></label></div>
+<div id="imageOptions"><label id="imageLabel" for="imageLanguage">Screenshot language</label>
+<select id="imageLanguage">
+<option value="eng" lang="en">English</option>
+<option value="tam+eng" lang="ta">தமிழ் + English</option>
+<option value="hin+eng" lang="hi">हिन्दी + English</option>
+</select></div>
 <div id="choices" hidden></div><p id="feedback" role="status"></p>
 <textarea id="msg" maxlength="6000" rows="5" spellcheck="false" autocomplete="off" placeholder="Paste a suspicious message here. Leave out real passwords, PINs and codes."></textarea>
 <label for="sender" id="senderLabel">Sender number or ID (optional)</label>
@@ -137,7 +147,7 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 <div id="privacy" hidden><button id="semantic">Check for other warning signs</button><p id="meaning" role="status"></p><details id="previewDraft"><summary id="draft">Preview before sharing</summary><label id="privateLabel" for="masked">Some details are hidden. Check for names, codes and links before sharing.</label><textarea id="masked" spellcheck="false" readonly rows="4"></textarea><button id="copy">Copy draft</button></details></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
 <div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><p id="urgent">Contact your bank immediately through its official channel. Call 1930 to report financial cyber fraud. Keep receipts and screenshots.</p><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
 <details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
-</div><footer>v0.9.2 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
+</div><footer>v0.9.3 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
 <script id="engine">
 
 function payment(raw,expected='',amount=''){
@@ -497,7 +507,9 @@ const words={
 
  samples:['Try a sample','மாதிரியை முயலுங்கள்','उदाहरण आज़माएँ'],
  bank:['Bank alert','வங்கி அறிவிப்பு','बैंक सूचना'],job:['Job offer','வேலை வாய்ப்பு','नौकरी का प्रस्ताव'],ta:['Tanglish','தங்கிலீஷ்','तैंगलिश'],upi:['UPI mismatch','UPI வேறுபாடு','UPI में अंतर'],
- qrLabel:['Payment QR','பணம் செலுத்தும் QR','भुगतान QR'],photoLabel:['Screenshot · EN','திரைப்பிடிப்பு · ஆங்கிலம்','स्क्रीनशॉट · अंग्रेज़ी'],
+ qrLabel:['Payment QR','பணம் செலுத்தும் QR','भुगतान QR'],photoLabel:['Screenshot','திரைப்பிடிப்பு','स्क्रीनशॉट'],
+ imageLabel:['Screenshot language','படத்தின் மொழி','स्क्रीनशॉट की भाषा'],
+ uncertainImage:['Some words may be missing. Check the screenshot language, correct the text and scan again.','சில சொற்கள் விடுபட்டிருக்கலாம். படத்தின் மொழியைச் சரிபார்த்து உரையைத் திருத்தி மீண்டும் ஆய்வு செய்யவும்.','कुछ शब्द छूट सकते हैं। स्क्रीनशॉट की भाषा जांचें, पाठ सुधारें और फिर जांचें।'],
  compareTitle:['Compare expected UPI details','எதிர்பார்த்த UPI விவரங்களை ஒப்பிடவும்','अपेक्षित UPI विवरण मिलाएँ'],
  idLabel:['Expected UPI ID','எதிர்பார்த்த UPI அடையாளம்','अपेक्षित UPI आईडी'],amountLabel:['Expected ₹','எதிர்பார்த்த தொகை ₹','अपेक्षित राशि ₹'],
  privateLabel:['Some details are hidden. Check for names, codes and links before sharing.','மறைக்கப்பட்ட வரைவு · பெயர், கடவுச்சொல் போன்றவை உள்ளனவா எனப் பார்க்கவும்','छिपाए गए विवरण · नाम और पासवर्ड दोबारा जाँचें'],
@@ -513,7 +525,7 @@ const words={
  imageError:['Image unavailable','படத்தைப் படிக்க முடியவில்லை','चित्र नहीं पढ़ सके'],
  processing:['Processing on this device. Review extracted text for errors.','இந்தச் சாதனத்தில் செயலாக்கப்படுகிறது. உரையைச் சரிபார்க்கவும்.','इसी डिवाइस पर जाँच जारी है। निकाला गया पाठ जाँचें।'],
  retry:['Try a clearer image or paste the text.','தெளிவான படத்தைத் தேர்ந்தெடுக்கவும் அல்லது உரையை ஒட்டவும்.','साफ़ चित्र चुनें या पाठ चिपकाएँ।'],
- original:['Check OCR text against the original.','உரையை அசலுடன் ஒப்பிடவும்.','पाठ को मूल चित्र से मिलाएँ।'],
+ original:['Compare the text with your screenshot before acting.','உரையை அசலுடன் ஒப்பிடவும்.','पाठ को मूल चित्र से मिलाएँ।'],
  identity:['UPI ID','UPI அடையாளம்','UPI आईडी'],localOnly:['● On-device checks','● சாதனத்திலேயே ஆய்வு','● डिवाइस पर जाँच'],
  patternLabel:['Pattern','வகை','प्रकार'],
 
@@ -651,11 +663,24 @@ function risk(state){
  el('emergency').hidden=state!=='high'
 }
 function progress(active){
+ el('imageLanguage').disabled=active
  el('feedback').className=active?'busy':''
  el('feedback').textContent=active?tr('processing'):''
  el('panel').setAttribute('aria-busy',String(active))
 }
-let cancelPixels=null
+let cancelPixels=null,imageReview=null,manualImageLanguage=false
+const imageLanguages=['eng','tam+eng','hin+eng']
+el('imageLanguage').onchange=()=>{manualImageLanguage=true}
+function imageAdvice(){
+ if(!imageReview)return
+ if(imageReview.uncertain&&el('panel').getAttribute('data-state')==='none'){
+  risk('check')
+  el('level').textContent=tr('check')
+  el('advice').textContent=tr('uncertainImage')
+  return
+ }
+ el('advice').textContent+=' '+tr(imageReview.uncertain?'uncertainImage':'original')
+}
 function reset(){
  cancelPixels?.()
  el('excerpt').replaceChildren()
@@ -678,6 +703,7 @@ function reset(){
  el('copy').textContent=tr('copy')
 }
 function inputChanged(){
+ imageReview=null
  reset()
  if(/^upi:\/\/pay\?/i.test(msg.value.trim()))el('compare').open=true
 }
@@ -695,7 +721,7 @@ el('paste').onclick=async()=>{
  if(ticket===revision||ticket+1===revision)msg.focus()
 }
 for(const [id,s] of Object.entries({bank:'Your bank account will be blocked within 5 minutes. Share OTP 000000 to update KYC at https://bank.example.invalid',job:'Job offer! Pay a registration fee of ₹1500 to demo@example.invalid to start work from home.',ta:'Unga account block aagum, OTP sollunga.',clear:''}))
- el(id).onclick=()=>{msg.value=s;el('sender').value='';el('compare').open=false;el('recipient').value=el('amount').value='';reset();msg.focus()}
+ el(id).onclick=()=>{imageReview=null;msg.value=s;el('sender').value='';el('compare').open=false;el('recipient').value=el('amount').value='';reset();msg.focus()}
 el('scan').onclick=()=>{
  reset()
  if(!msg.value.trim()){el('advice').textContent=tr('enter');msg.focus();return}
@@ -711,6 +737,7 @@ el('scan').onclick=()=>{
  for(const f of flags){if(lang&&f===reason)continue;const li=document.createElement('li');li.textContent=translateReason(f);el('signals').append(li)}
  el('advice').textContent=tr(flags.length?tipFor(category):'caution')
  el('privacy').hidden=false;el('masked').value=masked
+ imageAdvice()
  reveal()
 }
 el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('masked').value);el('copy').textContent=tr('copied')}catch{el('masked').select();el('copy').textContent=tr('manual')}}
@@ -729,6 +756,7 @@ function showPayment(value){
   }
   el('advice').textContent=tr('reviewPay')
  }catch(e){risk('check');el('level').textContent=tr('invalid');el('advice').textContent=lang?tr('verifyFields'):e.message}
+ imageAdvice()
  reveal()
 }
 // Optional local WASM second pass. Only a vector of binary concepts enters ONNX.
@@ -843,7 +871,7 @@ function pixelsInWorker({data:pixels,width,height},qr){
   worker.postMessage({pixels,width,height,libraryURL:qr?new URL('qr.js',location.href).href:null},[pixels.buffer])
  }).finally(()=>URL.revokeObjectURL(url))
 }
-async function extract(file,qr,ticket){
+async function extract(file,qr,ticket,language){
  const stale=()=>ticket!==revision
  if(file.size>8000000||!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Choose a PNG, JPEG or WebP under 8 MB.')
  const bitmap=await createImageBitmap(file)
@@ -866,18 +894,18 @@ async function extract(file,qr,ticket){
  await library('/ocr.js')
  if(stale())return
  const base=new URL('.',location.href).href.slice(0,-1)
- const worker=await Tesseract.createWorker('eng',1,{workerPath:base+'/worker.js',corePath:base+'/core',langPath:base,workerBlobURL:false,cacheMethod:'none'})
+ const worker=await Tesseract.createWorker(language,1,{workerPath:base+'/worker.js',corePath:base+'/core',langPath:base,workerBlobURL:false,cacheMethod:'none'})
  try{
   if(stale())return
   const first=(await worker.recognize(canvas,{rotateAuto:true})).data
   if(stale())return
-  if(first.text.trim()&&first.confidence>=70)return first.text.trim()
+  if(first.text.trim()&&first.confidence>=70)return first
   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height)
   const binary=await pixelsInWorker(pixels,false)
   ctx.putImageData(new ImageData(binary,canvas.width,canvas.height),0,0)
   if(stale())return
   const second=(await worker.recognize(canvas,{rotateAuto:true})).data
-  return (second.text.trim()&&(!first.text.trim()||second.confidence>first.confidence)?second:first).text.trim()
+  return second.text.trim()&&(!first.text.trim()||second.confidence>first.confidence)?second:first
  }
  finally{await worker.terminate()}
 }
@@ -890,7 +918,9 @@ async function readFile(input,qr){
  progress(true);pendingScan=qr?'readingQr':'readingPhoto';el('level').textContent=tr(pendingScan)
  el('advice').textContent=tr('processing')
  try{
-  let result=await extract(file,qr,current)
+  const selected=el('imageLanguage').value
+  const language=imageLanguages.includes(selected)?selected:'eng'
+  let result=await extract(file,qr,current,language)
   if(current!==revision)return
   if(qr&&Array.isArray(result)){
    if(result.length>1){
@@ -909,17 +939,20 @@ async function readFile(input,qr){
    }
    result=result[0]
   }
+  const confidence=qr?100:result?.confidence
+  if(!qr)result=result?.text?.trim()
   if(!result||result.length>6000)throw Error('No usable text. Crop the image or paste text.')
+  imageReview=qr?null:{uncertain:!(confidence>=70)}
   msg.value=result
   if(qr){el('compare').open=/^upi:/i.test(result.trim());el('scan').onclick()}
-  else{el('scan').onclick();el('advice').textContent+=' '+tr('original')}
+  else el('scan').onclick()
  }catch(e){
   if(current===revision){pendingScan=null;progress(false);el('level').textContent=tr('imageError');el('advice').textContent=lang?tr('retry'):e.message||tr('retry');reveal()}
  }
 }
 for(const id of ['recipient','amount'])el(id).oninput=reset
 for(const id of ['photo','qr'])el(id).onchange=()=>readFile(el(id),id==='qr')
-el('upi').onclick=()=>{reset();el('compare').open=true;msg.value='upi://pay?pa=sample%40fictional.invalid&pn=Example&am=499&cu=INR';el('recipient').value='sample@fictional.invalid';el('amount').value='99';showPayment(msg.value)}
+el('upi').onclick=()=>{imageReview=null;reset();el('compare').open=true;msg.value='upi://pay?pa=sample%40fictional.invalid&pn=Example&am=499&cu=INR';el('recipient').value='sample@fictional.invalid';el('amount').value='99';showPayment(msg.value)}
 
 
 const quiz=[
@@ -973,8 +1006,9 @@ el('voice').onclick=()=>{
 el('language').onchange=()=>{
  const selected=el('incident').value,expanded=el('recovery').open
  lang=Number(el('language').value)
+ if(!manualImageLanguage)el('imageLanguage').value=imageLanguages[lang]
  document.documentElement.lang=['en','ta','hi'][lang]
- for(const key of ['callIndia','easy','evidenceTitle','evidenceHint','recover','situation','paid','shared','opened','installed','lostSIM','threatened','paste','senderLabel','draft','semantic','urgentCall','footerText','samples','qrLabel','photoLabel','amountLabel','idLabel','localOnly','privateLabel','compareTitle','bank','job','ta','upi','limit','heading','title','intro','report','voice','family','share','help','urgent','academy','clear','scan'])el(key).textContent=tr(key)
+ for(const key of ['imageLabel','callIndia','easy','evidenceTitle','evidenceHint','recover','situation','paid','shared','opened','installed','lostSIM','threatened','paste','senderLabel','draft','semantic','urgentCall','footerText','samples','qrLabel','photoLabel','amountLabel','idLabel','localOnly','privateLabel','compareTitle','bank','job','ta','upi','limit','heading','title','intro','report','voice','family','share','help','urgent','academy','clear','scan'])el(key).textContent=tr(key)
  msg.placeholder=tr('hint')
  question()
  if(pendingScan){progress(true);el('level').textContent=tr(pendingScan);el('advice').textContent=tr('processing');return}

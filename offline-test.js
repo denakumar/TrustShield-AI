@@ -57,6 +57,7 @@ async function run(){
   await page.setInputFiles('#photo',{name:'text.png',mimeType:'image/png',buffer:Buffer.from(imageText,'base64')})
   await page.waitForSelector('#level:has-text("High concern")',{timeout:90000})
   assert.match(await page.inputValue('#msg'),/OTP/i)
+  await require('./regional-test')(page)
   console.log('PASS: offline reload, private share, escaped input and offline QR and OCR')
  }finally{await browser?.close();server.close()}
 }

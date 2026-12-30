@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const html=fs.readFileSync(process.argv[2]||'index.html','utf8')
 const ui={}
-for(const [,id] of html.matchAll(/ id="(\w+)"/g))ui[id]={focus(){},setAttribute(){},replaceChildren(){},append(){},value:''}
+for(const [,id] of html.matchAll(/ id="(\w+)"/g))ui[id]={focus(){},setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]},replaceChildren(){},append(){},value:''}
 const c={URLSearchParams,document:{documentElement:{},getElementById:id=>ui[id],createElement:()=>({})},location:{protocol:'https:'}}
 for(const [,code] of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))vm.runInNewContext(code,c)
 let failed=0
@@ -31,12 +31,25 @@ async function run(){
  ui.clear.onclick()
  let complete;c.extract=()=>new Promise(resolve=>complete=resolve)
  const pending=c.readFile(input(),false)
- language(1);complete('Send OTP');await pending
+ language(1);complete({text:'Send OTP',confidence:92});await pending
  check(ui.msg.value==='Send OTP'&&ui.level.textContent==='அதிக ஆபத்து','pending OCR language change')
  ui.no.onclick();language(2);ui.no.onclick()
  check(ui.answer.textContent.includes('1/1')&&ui.no.disabled,'answer counted once')
  ui.clear.onclick();ui.scan.onclick()
  check(/संदेश/.test(ui.advice.textContent),'Hindi empty message')
+ language(0)
+ c.extract=async()=>({text:'Team lunch tomorrow',confidence:36})
+ await c.readFile(input(),false)
+ check(ui.panel['data-state']==='check'&&ui.advice.textContent.includes('Some words'),'uncertain OCR prompts review')
+ language(2)
+ check(ui.panel['data-state']==='check'&&ui.advice.textContent.includes('छूट'),'review survives language switch')
+ ui.msg.oninput();ui.scan.onclick()
+ check(ui.panel['data-state']==='none','review cleared on manual correction')
+ c.extract=async()=>({text:'Send OTP now',confidence:20})
+ await c.readFile(input(),false)
+ check(ui.panel['data-state']==='high','uncertain OCR never downgrades risk')
+ ui.clear.onclick()
+ check(ui.msg.value===''&&ui.panel['data-state']==='idle','clear after OCR')
  if(failed)process.exitCode=1
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

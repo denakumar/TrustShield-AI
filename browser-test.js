@@ -181,6 +181,7 @@ async function run(){
   await page.selectOption('#language','0')
   await page.waitForFunction(()=>document.querySelector('#level').textContent==='High concern',null,{timeout:90000})
   assert.match(await page.inputValue('#msg'),/OTP/i)
+  await require('./regional-test')(page)
   assert.deepEqual(external,[])
   console.log('PASS: mobile width, bank demo, QR decoding, English OCR, request isolation')
  }finally{await browser?.close();server.close()}

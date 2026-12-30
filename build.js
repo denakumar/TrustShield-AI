@@ -1,6 +1,6 @@
 // Only package assets served by the local scanner.
 const fs=require('node:fs'),path=require('node:path')
-const {assets}=require('./server')
+const {assets,languages}=require('./server')
 const root=path.resolve(__dirname,'dist')
 fs.mkdirSync(root,{recursive:true})
 if(fs.readdirSync(root).length)throw Error('Build requires an empty dist folder')
@@ -11,7 +11,7 @@ for(const [route,source] of Object.entries(assets)){
  fs.copyFileSync(path.join(__dirname,source),target)
 }
 fs.writeFileSync(path.join(root,'intent.onnx'),require('./make-intent'))
-for(const name of ['onnxruntime-web','jsqr','tesseract.js','tesseract.js-core','@tesseract.js-data/eng']){
+for(const name of ['onnxruntime-web','jsqr','tesseract.js','tesseract.js-core',...languages.map(code=>'@tesseract.js-data/'+code)]){
  const dir=path.join(__dirname,'node_modules',name)
  for(const file of fs.readdirSync(dir).filter(s=>/^licen[cs]e|^notice/i.test(s))){
   fs.copyFileSync(path.join(dir,file),path.join(root,name.replace('/','-')+'-'+file+'.txt'))

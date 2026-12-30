@@ -5,7 +5,10 @@ const assets={
  '/qr.js':'node_modules/jsqr/dist/jsQR.js',
  '/ocr.js':'node_modules/tesseract.js/dist/tesseract.min.js',
  '/worker.js':'node_modules/tesseract.js/dist/worker.min.js',
- '/eng.traineddata.gz':'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'
+}
+const languages=['eng','tam','hin']
+for(const code of languages){
+ assets['/'+code+'.traineddata.gz']='node_modules/@tesseract.js-data/'+code+'/4.0.0_best_int/'+code+'.traineddata.gz'
 }
 for(const variant of ['','-lstm','-simd','-simd-lstm']){
  const file='tesseract-core'+variant+'.wasm.js'
@@ -24,4 +27,4 @@ const server=http.createServer((req,res)=>{
  fs.createReadStream(path.join(__dirname,file)).pipe(res)
 })
 if(require.main===module)server.listen(4173,'127.0.0.1',()=>console.log('Open http://127.0.0.1:4173'))
-module.exports=Object.assign(server,{assets})
+module.exports=Object.assign(server,{assets,languages})
