@@ -15,6 +15,38 @@ async function run(){
    return route.continue()
   })
   await page.goto(origin)
+  await page.fill('#msg','Share OTP 000000 <b>test</b> https://example.invalid')
+  await page.click('#scan')
+  await page.click('#evidenceTitle')
+  assert.ok(await page.locator('#excerpt mark').count()>=2)
+  assert.equal(await page.locator('#excerpt b,#excerpt a').count(),0)
+  assert.doesNotMatch(await page.textContent('#excerpt'),/000000|example\.invalid/)
+  await page.click('#recover')
+  await page.click('#easy')
+  assert.equal(await page.getAttribute('#easy','aria-pressed'),'true')
+  for(const language of ['0','1','2']){
+   await page.selectOption('#language',language)
+   if(language!=='0')assert.equal(await page.inputValue('#incident'),'threatened')
+   for(const key of ['paid','shared','opened','installed','lostSIM','threatened']){
+    await page.selectOption('#incident',key)
+    assert.equal(await page.textContent('#selectedIssue'),await page.textContent('#'+key))
+    const steps=await page.textContent('#steps')
+    assert.ok(steps.length>40)
+    if(key==='paid')assert.match(steps,/1930/)
+    if(language==='1')assert.match(steps,/[அ-ஹ]/)
+    if(language==='2')assert.match(steps,/[अ-ह]/)
+   }
+   for(const width of [320,390,768,1366]){
+    await page.setViewportSize({width,height:844})
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+width+' language '+language)
+   }
+  }
+  await page.click('#clear')
+  assert.equal(await page.textContent('#steps'),'')
+  assert.equal(await page.textContent('#excerpt'),'')
+  await page.selectOption('#language','0')
+  await page.click('#easy')
+  await page.setViewportSize({width:390,height:844})
   assert.ok(await page.locator('.samples button').evaluateAll(nodes=>nodes.every(n=>n.offsetHeight>=44&&n.offsetWidth>=44)))
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{readText:async()=>'upi://pay?pa=test@fictional.invalid'}}))
   await page.click('#paste')

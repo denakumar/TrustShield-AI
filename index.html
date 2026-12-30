@@ -81,8 +81,29 @@ summary{padding:11px 0}
 #draft{margin-top:8px}
 #scan{min-height:52px}
 @media(max-width:540px){#paste{flex-basis:100%}.samples span{width:100%}.hero{padding:14px 0}#msg{height:120px}.tools{gap:6px}.tools label{min-width:104px}#language{max-width:110px}}
+#easy[aria-pressed=true]{background:#005544;color:white}
+#evidence,#recovery{border-top:1px solid var(--edge);margin-top:14px;padding:6px 0}
+#excerpt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:16em;overflow:auto;line-height:1.85}
+mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
+#recovery{background:#eef6f4;border-radius:12px;padding:6px 14px;color:#103f37}
+#incident{display:block;width:100%;white-space:normal;margin:6px 0 12px;min-height:52px;font-size:16px}
+#selectedIssue{font-weight:700;margin:14px 0 6px}#steps{line-height:1.65;margin-top:6px}
+#steps:empty{display:none}
+#reportLinks{gap:4px 16px}
+#easy{letter-spacing:normal}
+.easy body{font-size:20px;line-height:1.65;background:white}
+.easy :is(button,select,input,.upload,summary,a){min-height:56px;font-size:19px!important}
+.easy :is(#intro,#privacy,#senderLabel,#limit,small,footer,.samples,#compare,.tools label,#report){font-size:18px!important}
+.easy :is(main,.links){grid-template-columns:minmax(0,1fr)}
+.easy :is(button,input,select,textarea,.upload){border:2px solid #19524a}
+.easy :focus-visible{outline:4px solid #803900;outline-offset:3px}
+.easy #msg{min-height:180px}
+.easy .tools>*{flex-basis:100%}
+.easy .hero svg{display:none}
+.easy #easy[aria-pressed=true]:before{content:"✓ "}
+@media(forced-colors:active){mark{outline:2px solid Highlight}}
 </style>
-<header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><select id="language" aria-label="Language"><option value="0">English</option><option value="1">தமிழ்</option><option value="2">हिन्दी</option></select><small id="localOnly">● On-device checks</small></header>
+<header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><select id="language" aria-label="Language"><option value="0">English</option><option value="1">தமிழ்</option><option value="2">हिन्दी</option></select><small id="localOnly">● On-device checks</small><button id="easy" aria-pressed="false">Large text</button></header>
 <div class="hero"><div><h1 id="title">Think before <em>you trust.</em></h1>
 <p id="intro">Spot suspicious messages, compare UPI details and mask private information.</p>
 </div><svg viewBox="0 0 240 142" aria-hidden="true"><g fill="none" stroke="#badbcf"><ellipse cx="122" cy="74" rx="105" ry="44" transform="rotate(-20 122 74)"/><circle cx="122" cy="71" r="66" stroke-dasharray="3 6"/></g><rect x="47" y="30" width="132" height="82" rx="14" fill="white" stroke="#b4d6cb"/><path d="M66 52H148M66 69H120M66 86H98" stroke="#a6d7c7" stroke-width="8" stroke-linecap="round"/><path d="M157 43L198 58V78Q198 108 157 128Q116 108 116 78V58Z" fill="#00755b"/><path d="M139 82L152 94L177 69" stroke="#cbffe5" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><circle cx="27" cy="93" r="6" fill="#ffa763"/><circle cx="209" cy="31" r="5" fill="#00755b"/></svg></div><main><section><h2><label id="heading" for="msg">Message or UPI link</label></h2>
@@ -98,12 +119,25 @@ summary{padding:11px 0}
 <aside id="panel" aria-live="polite"><div class="badge"><strong id="report">SAFETY REPORT</strong><h2 id="level">Ready when you are</h2><p id="directive" hidden></p></div>
 <nav id="emergency" hidden><a id="urgentCall" href="tel:1930">Lost money in India? Call 1930 now</a><a href="https://cybercrime.gov.in/" rel="noreferrer" target="_blank">cybercrime.gov.in ↗</a></nav>
 <p id="category" hidden></p><ul id="signals"></ul><p id="advice">Choose a sample or enter a message. The scanner checks for pressure, requests for money and attempts to obtain secret codes.</p>
+<details id="recovery"><summary id="recover">Already responded? Get help</summary>
+<label for="incident" id="situation">What happened?</label>
+<select id="incident"><option value="">—</option>
+<option id="paid" value="paid">I sent money</option>
+<option id="shared" value="shared">I shared a code or password</option>
+<option id="opened" value="opened">I opened a link</option>
+<option id="installed" value="installed">I installed an app or shared my screen</option>
+<option id="lostSIM" value="lostSIM">My SIM stopped working</option>
+<option id="threatened" value="threatened">Someone is threatening me</option></select>
+<p id="selectedIssue" hidden></p><p id="steps" role="status"></p><nav hidden id="reportLinks"><a href="tel:1930" id="callIndia">India · 1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
+<details id="evidence" hidden><summary id="evidenceTitle">See warning words</summary>
+<p id="evidenceHint">Some details are hidden. Highlighted words need context.</p>
+<p id="excerpt" dir="auto" tabindex="0" aria-live="off"></p></details>
 <nav><button id="voice">Read aloud</button><button id="family">Ask family</button></nav><p id="notice" role="status"></p>
 <div hidden id="note"><textarea id="summary" aria-label="Family message" rows="4" readonly></textarea><button id="share">Choose recipient</button></div>
 <div id="privacy" hidden><button id="semantic">Check for other warning signs</button><p id="meaning" role="status"></p><details id="previewDraft"><summary id="draft">Preview before sharing</summary><label id="privateLabel" for="masked">Some details are hidden. Check for names, codes and links before sharing.</label><textarea id="masked" spellcheck="false" readonly rows="4"></textarea><button id="copy">Copy draft</button></details></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
 <div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><p id="urgent">Contact your bank immediately through its official channel. Call 1930 to report financial cyber fraud. Keep receipts and screenshots.</p><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
 <details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
-</div><footer>v0.9.1 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
+</div><footer>v0.9.2 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
 <script id="engine">
 
 function payment(raw,expected='',amount=''){
@@ -355,7 +389,8 @@ function threats(text,sender){
 }
 
 function analyze(raw,sender=''){
- const text=raw.normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g,'')
+ const original=raw.normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g,'')
+ const text=original.replace(/[^\S\r\n]+/g,' ')
  const tests=[
  [/\b(?:urgent|immediately|within \d+ minutes?|block(?:ed)?|suspend(?:ed)?|arrest|expire today)\b|உடனே|तुरंत/i,'Pressure or threats can rush your decision.'],
  [/\b(?:pay|deposit|transfer|registration fee|processing fee|scan (?:a |the )?qr|panam anupu)\b|செலுத்த|भुगतान/i,'A payment request needs independent verification.'],
@@ -363,7 +398,7 @@ function analyze(raw,sender=''){
  [/https?:\/\/|www\.|bit\.ly\//i,'A link is present. Its destination has not been verified.']]
  const detection=text.replace(/\b[o0][\s.-]*t[\s.-]*p\b/gi,'OTP').replace(/\bs[\s.]*h[\s.]*[a@][\s.]*r[\s.]*e\b/gi,'share')
  const clauses=detection.split(/[.!?;\n,।]|\b(?:but|however|instead)\b/i)
- const safeAdvice=/\b(?:never|do not|don't|dont|no one should)\s+(?:ever\s+)?(?:share|send|tell|give|enter|reveal|forward|provide)|வேண்டாம்|பகிராத|சொல்லாத|அனுப்பாத|मत\s+(?:भेज|बता|दे)|न\s+(?:बत|भेज|दें)|नहीं\s+(?:बत|भेज)|\b(?:vendam|koodathu|kudathu|pannath\w*|sollath\w*)\b/i
+ const safeAdvice=/\b(?:never|do not|don't|dont|no one should)\s+(?:ever\s+)?(?:share|send|tell|give|enter|reveal|forward|provide)|வேண்டாம்|பகிராத|சொல்லாத|அனுப்பாத|मत\s+(?:भेज|बता|दे)|(?:^|\s)न\s+(?:बत|भेज|दें)|नहीं\s+(?:बत|भेज)|\b(?:vendam|koodathu|kudathu|pannath\w*|sollath\w*)\b/i
  const asks=/\b(?:send|share|tell|give|reply|enter|forward|reveal|provide|confirm|sollu\w*|anup\w*)\b|சொல்|அனுப்ப|கூற|தெரிவி|बताओ|बता[एइ]|भेज|साझा करें|डालें/gi
  const secret=/\b(?:o[\s.-]*t[\s.-]*p|one.time (?:code|password)|upi pin|password|cvv|verification code|security code|six digits|pin)\b|ஓடிபி|கடவுச்சொ|ரகசிய எண்|ओटीपी|पासवर्ड|पिन/i
  const active=clauses.filter(s=>!safeAdvice.test(s)||(s.match(asks)||[]).length>1).join(' ')
@@ -378,8 +413,10 @@ function analyze(raw,sender=''){
  if(matches.length&&!contextOnly&&!request&&!receipt&&flags.length<2) flags.push('Model · experimental pattern match: '+matches.join(', '))
  const impersonation=familyRisk(text)||/(?:new|different|replacement|changed|pudhu|vera|புதிய|புது|नया|नए)\s*(?:phone|mobile|number|no\b|எண்|नंबर)|(?:lost|broke|broken|stolen).{0,16}phone/i.test(text)&&/(?:money|help|cover|rent|pay|send|bill|borrow|transfer|ticket|cash|emergency|kudu|kaasu|panam|உதவி|அனுப்பு|பணம்|அவசர|पैस|मदद|भेज)/i.test(text)
  if(impersonation)flags.push('New number and a request for help. Call the person on their original number.')
- if(!flags.length&&!receipt&&promotional(text))flags.push('Possible bulk promotion. This is a spam signal, not proof of fraud.')
+ if(!flags.length&&!receipt&&promotional(text.replace(/^\s*sms:\s*/i,'')))flags.push('Possible bulk promotion. This is a spam signal, not proof of fraud.')
  let pattern=threats(text,sender)||intent(text)
+ if(!pattern&&/\b(?:share (?:your )?screen|remote access)\b/i.test(active)&&/\b(?:bank|kyc|refund|upi)\b/i.test(active))
+  pattern={category:'Remote access',reason:'Banking instructions include screen sharing or remote access.',strong:true}
  if(!pattern&&!request&&!impersonation&&semantic(text).some(row=>similarity(row)[0]>=7))pattern={category:'Advance payment',reason:'Verify why payment is required before receiving the service.'}
  const routine=/^\s*(?:(?:please )?(?:send|share) (?:the |my )?(?:parcel |order )?tracking (?:code|number)|i(?: will|'ll) send you (?:the |my )?wi[ -]?fi password(?: later)?|(?:your )?interview (?:is )?scheduled for (?:the )?[\w -]{1,60} (?:job |role )?on (?:mon|tues|wednes|thurs|fri|satur|sun)day)[.! ]*$/i.test(text)
  if(routine&&!pattern&&!request&&!impersonation&&!inducement&&!/\b(?:fee|pay|deposit|send money|verify|urgent|advance|otp|link)\b/i.test(text))flags.length=0
@@ -397,12 +434,40 @@ function analyze(raw,sender=''){
  const high=!lesson&&!casual&&(request||impersonation||flags.length>=2||(!routine&&!receipt&&!contextOnly&&matches.length>=3)||Boolean(pattern?.strong))
  if(pattern&&!flags.length)flags.push(pattern.reason)
  const category=pattern?.category||(request?'Credential request':impersonation?'Possible impersonation':flags.length?'Other warning':'No warning signs')
- const masked=maskMore(text).replace(/\b(password|pin|otp)\s*[:=]\s*\S+/gi,'$1 [hidden]').replace(/(?:https?:\/\/|www\.)\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+/g,'[address]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[ID]').replace(/\d(?:[ -]?\d){3,}/g,'[number]')
+ const masked=maskMore(original).replace(/\b(password|pin|otp)\s*[:=]\s*\S+/gi,'$1 [hidden]').replace(/(?:https?:\/\/|www\.)\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+/g,'[address]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[ID]').replace(/\d(?:[ -]?\d){3,}/g,'[number]')
  return {flags,masked,high,category,reason:pattern?.reason||''}
 }
 </script>
 <script>
 const words={
+ callIndia:['India · 1930','இந்தியா · 1930','भारत · 1930'],
+ easy:['Large text','பெரிய எழுத்து','बड़े अक्षर'],
+ evidenceTitle:['See warning words','எச்சரிக்கைச் சொற்களைப் பார்க்க','चेतावनी वाले शब्द देखें'],
+ evidenceHint:['Some details are hidden. Highlighted words need context.','சில விவரங்கள் மறைக்கப்பட்டுள்ளன. குறித்த சொற்களைச் சூழலுடன் பார்க்கவும்.','कुछ जानकारी छिपाई गई है। चिह्नित शब्द संदर्भ के साथ पढ़ें।'],
+ recover:['Already responded? Get help','ஏற்கனவே பதிலளித்தீர்களா? உதவி பெறுங்கள்','जवाब दे चुके हैं? मदद लें'],
+ situation:['What happened?','என்ன நடந்தது?','क्या हुआ?'],
+ paid:['I sent money','பணம் அனுப்பினேன்','मैंने पैसे भेजे'],
+ shared:['I shared a code or password','குறியீடு அல்லது கடவுச்சொல் பகிர்ந்தேன்','मैंने कोड या पासवर्ड बताया'],
+ opened:['I opened a link','இணைப்பைத் திறந்தேன்','मैंने लिंक खोला'],
+ installed:['I installed an app or shared my screen','செயலி நிறுவினேன் அல்லது திரையைப் பகிர்ந்தேன்','मैंने ऐप इंस्टॉल किया या स्क्रीन साझा की'],
+ lostSIM:['My SIM stopped working','சிம் வேலை செய்யவில்லை','मेरा सिम बंद हो गया'],
+ threatened:['Someone is threatening me','என்னை மிரட்டுகிறார்கள்','मुझे धमकी मिल रही है'],
+ sharedHelp:['Contact the affected bank or service immediately. From a trusted device, change exposed and reused passwords. Sign out other sessions and review recent activity.','உடனே வங்கி அல்லது சேவை நிறுவனத்தைத் தொடர்புகொள்ளவும். நம்பகமான சாதனத்தில் பகிர்ந்த கடவுச்சொல்லையும் அதே கடவுச்சொல் உள்ள பிற கணக்குகளையும் மாற்றவும். மற்ற சாதனங்களிலிருந்து வெளியேறி சமீபத்திய செயல்களைப் பார்க்கவும்.','तुरंत बैंक या सेवा प्रदाता से संपर्क करें। सुरक्षित डिवाइस से पासवर्ड बदलें, जहाँ भी वही पासवर्ड इस्तेमाल किया हो। दूसरे सत्र बंद करें और हाल की गतिविधि देखें।'],
+ openedHelp:['Close the page. Do not open downloads. Update your security software and scan the device. If you entered a password, follow the shared password steps too.','பக்கத்தை மூடவும். பதிவிறக்கிய கோப்புகளைத் திறக்காதீர்கள். பாதுகாப்பு மென்பொருளைப் புதுப்பித்து சாதனத்தைச் சோதிக்கவும். கடவுச்சொல் கொடுத்திருந்தால் அதற்கான வழிமுறைகளையும் பின்பற்றவும்.','पेज बंद करें। डाउनलोड की गई फ़ाइलें न खोलें। सुरक्षा सॉफ़्टवेयर अपडेट करके डिवाइस स्कैन करें। पासवर्ड दिया है तो उसके चरण भी अपनाएँ।'],
+ installedHelp:['End screen sharing and disconnect the device from the internet. Use another trusted device to contact your bank and secure accounts. Get help removing the app before banking again.','திரைப் பகிர்வை நிறுத்தி இணையத்தைத் துண்டிக்கவும். வேறு நம்பகமான சாதனத்தில் வங்கியைத் தொடர்புகொண்டு கணக்குகளைப் பாதுகாக்கவும். மீண்டும் வங்கிச் சேவையைப் பயன்படுத்தும் முன் செயலியை நீக்க உதவி பெறவும்.','स्क्रीन साझा करना रोकें और इंटरनेट बंद करें। दूसरे सुरक्षित डिवाइस से बैंक से संपर्क करें और खाते सुरक्षित करें। बैंकिंग से पहले ऐप हटाने के लिए मदद लें।'],
+ lostSIMHelp:['Call your mobile provider immediately from another phone to recover your number. Alert your bank and check for unfamiliar transactions.','வேறு தொலைபேசியில் உடனே சேவை நிறுவனத்தை அழைத்து எண்ணை மீட்கவும். வங்கிக்குத் தெரிவித்து அறியாத பரிவர்த்தனைகளைச் சரிபார்க்கவும்.','दूसरे फोन से तुरंत मोबाइल कंपनी को कॉल करके अपना नंबर वापस लें। बैंक को बताएं और अनजान लेनदेन जांचें।'],
+ threatenedHelp:['Stop responding. Save the threats and account name without forwarding private images. Report and block the account. Ask someone you trust for support.','பதிலளிப்பதை நிறுத்தவும். தனிப்பட்ட படங்களைப் பகிராமல் மிரட்டல்களையும் கணக்குப் பெயரையும் சேமிக்கவும். புகார் அளித்துக் கணக்கைத் தடுக்கவும். நம்பகமானவரிடம் உதவி கேட்கவும்.','जवाब देना बंद करें। निजी तस्वीरें आगे भेजे बिना धमकी और खाते का नाम सुरक्षित रखें। रिपोर्ट करके खाता ब्लॉक करें। भरोसेमंद व्यक्ति से मदद लें।'],
+ remoteTip:['End screen sharing. Do not allow anyone to control the device while you use banking apps.','திரைப் பகிர்வை நிறுத்தவும். வங்கிச் செயலியைப் பயன்படுத்தும்போது சாதனத்தை மற்றவர் இயக்க அனுமதிக்காதீர்கள்.','स्क्रीन साझा करना रोकें। बैंकिंग ऐप चलाते समय किसी को डिवाइस का नियंत्रण न दें।'],
+ simTip:['Forwarding activation messages can put your number at risk. Call your carrier directly.','செயல்படுத்தும் செய்தியை அனுப்பினால் உங்கள் எண் ஆபத்தில் சிக்கலாம். சேவை நிறுவனத்தை நேரடியாக அழைக்கவும்.','सक्रिय करने वाला संदेश आगे भेजने से आपके नंबर पर खतरा हो सकता है। मोबाइल कंपनी को सीधे कॉल करें।'],
+ reversalTip:['Check your own bank statement before returning a claimed transfer. Contact the bank directly.','பணம் திருப்பி அனுப்பும் முன் உங்கள் வங்கிக் கணக்கு அறிக்கையைப் பாருங்கள். வங்கியை நேரடியாக அணுகவும்.','पैसे लौटाने से पहले अपने बैंक का स्टेटमेंट देखें। बैंक से सीधे संपर्क करें।'],
+ upiTip:['Scanning a payment QR or entering a PIN can send money. Check incoming funds in your own bank app.','பணம் செலுத்தும் QR குறியீட்டை ஸ்கேன் செய்து PIN கொடுத்தால் பணம் செல்லலாம். வரவை உங்கள் வங்கிச் செயலியில் பாருங்கள்.','भुगतान QR स्कैन करने या पिन डालने से पैसे जा सकते हैं। पैसे आए हैं या नहीं, अपने बैंक ऐप में देखें।'],
+ gainTip:['Guaranteed profits are a warning sign. Do not deposit money or pay to unlock withdrawals.','உறுதியான லாபம் என்ற வாக்குறுதி எச்சரிக்கை அறிகுறி. பணம் எடுக்கக் கட்டணம் செலுத்தாதீர்கள்.','पक्के मुनाफे का वादा खतरे का संकेत है। पैसे जमा न करें और निकासी के लिए शुल्क न दें।'],
+ feeTip:['Verify the offer with the organization directly before paying any fee.','கட்டணம் செலுத்தும் முன் நிறுவனத்திடம் வாய்ப்பை நேரடியாக உறுதிப்படுத்தவும்.','कोई शुल्क देने से पहले संस्था से सीधे प्रस्ताव की पुष्टि करें।'],
+ fineTip:['Check the fine through the official transport service. Do not install an app from a message.','அபராதத்தை அதிகாரப்பூர்வ போக்குவரத்துச் சேவையில் சரிபார்க்கவும். செய்தியிலிருந்து செயலியை நிறுவாதீர்கள்.','आधिकारिक परिवहन सेवा पर चालान जांचें। संदेश से ऐप इंस्टॉल न करें।'],
+ linkTip:['Open the official app yourself. Do not use the sender’s link or phone number to verify an account.','அதிகாரப்பூர்வ செயலியை நீங்களே திறக்கவும். கணக்கைச் சரிபார்க்கச் செய்தியில் உள்ள இணைப்பு அல்லது எண்ணைப் பயன்படுத்தாதீர்கள்.','आधिकारिक ऐप खुद खोलें। खाते की पुष्टि के लिए संदेश का लिंक या फोन नंबर इस्तेमाल न करें।'],
+ appTip:['An unexpected app may expose your information. Do not install files sent in messages.','அறியாத செயலி தகவல்களைத் திருடலாம். செய்தியில் வந்த கோப்புகளை நிறுவாதீர்கள்.','अनजान ऐप आपकी जानकारी चुरा सकता है। संदेश में मिली फ़ाइल इंस्टॉल न करें।'],
+ codeTip:['A code could let someone access your account. Keep passwords, PINs and OTPs private.','குறியீட்டைக் கொண்டு கணக்கில் நுழையலாம். கடவுச்சொல், PIN, OTP ஆகியவற்றைப் பகிராதீர்கள்.','कोड से कोई आपके खाते में प्रवेश कर सकता है। पासवर्ड, पिन और ओटीपी किसी को न बताएं।'],
+
  hasReference:['A reference number does not prove who will receive the money.','பரிவர்த்தனை எண் பெறுநரை உறுதிப்படுத்தாது.','संदर्भ संख्या से प्राप्तकर्ता की पहचान साबित नहीं होती।'],
  endCall:['End the call. Do not share your screen. Verify the claim through an official number.','அழைப்பைத் துண்டிக்கவும். திரையைப் பகிராதீர்கள். அதிகாரப்பூர்வ எண்ணில் உறுதிப்படுத்தவும்.','कॉल काटें। स्क्रीन साझा न करें। आधिकारिक नंबर पर संपर्क करके पुष्टि करें।'],
  readyOffline:['● Offline ready','● இணையமின்றி இயங்கும்','● ऑफलाइन तैयार'],
@@ -531,8 +596,50 @@ function categoryText(key){
  if(!lang)return key
  return (localizedCategories[key]||localizedCategories[/phishing/i.test(key)?'Phishing':/spam/i.test(key)?'Spam':'Scam'])[lang-1]
 }
+function tipFor(category){
+ if(category==='Digital arrest scam')return 'endCall'
+ if(category==='Blackmail')return 'threatenedHelp'
+ if(category==='SIM takeover')return 'simTip'
+ if(category==='Traffic fine scam')return 'fineTip'
+ if(category==='Unsafe app request')return 'appTip'
+ if(category==='Remote access')return 'remoteTip'
+ if(category==='Credential request')return 'codeTip'
+ if(category==='Financial scam')return 'reversalTip'
+ if(/UPI/.test(category))return 'upiTip'
+ if(/Trading|Investment/.test(category))return 'gainTip'
+ if(/phishing|Sender mismatch|Utility/i.test(category))return 'linkTip'
+ if(/job|recruitment|loan|lottery|cashback|prize|delivery|advance/i.test(category))return 'feeTip'
+ return 'protect'
+}
+// Keep evidence inert and out of speech and family sharing. Only display the masked version.
+function evidence(masked){
+ const terms=/\b(?:digital arrest|police|cbi|account blocked|blocked|suspended|urgent|immediately|verify|k[ .-]*y[ .-]*c|[o0][ .-]*t[ .-]*p|password|pin|cvv|send|share|forward|pay|deposit|transfer|registration fee|guaranteed|returns?|profit|crypto|trading|vip|lottery|prize|refund|qr|apk|install|e-?challan|traffic fine|e-?sim|screen|remote access|leak|morphed|sollu\w*|panam|anup\w*)\b|\[link\]|ஓடிபி|சொல்லு|பணம்|அனுப்ப|உடனே|கடவுச்சொல்|ओटीपी|पासवर्ड|भेज|पिन|बताओ|तुरंत|पैसे/gi
+ const out=el('excerpt')
+ let last=0,count=0
+ for(const match of masked.matchAll(terms)){
+  if(count++===50)break
+  const mark=document.createElement('mark')
+  mark.textContent=match[0]
+  out.append(masked.slice(last,match.index),mark)
+  last=match.index+match[0].length
+ }
+ if(last){out.append(masked.slice(last));el('evidence').hidden=false}
+}
+function recovery(){
+ globalThis.speechSynthesis?.cancel()
+ const key=el('incident').value
+ el('selectedIssue').hidden=!key
+ el('selectedIssue').textContent=key?tr(key):''
+ el('steps').textContent=key?tr(key==='paid'?'urgent':key+'Help'):''
+ el('reportLinks').hidden=!key
+}
+el('incident').onchange=recovery
+el('easy').onclick=()=>{
+ const enabled=document.documentElement.classList.toggle('easy')
+ el('easy').setAttribute('aria-pressed',String(enabled))
+}
 function reveal(){
- if(globalThis.matchMedia?.('(max-width:850px)').matches){
+ if(globalThis.matchMedia?.('(max-width:850px)').matches||document.documentElement?.classList?.contains('easy')){
   document.activeElement?.blur()
   el('panel').scrollIntoView({block:'start',behavior:'instant'})
  }
@@ -551,6 +658,11 @@ function progress(active){
 let cancelPixels=null
 function reset(){
  cancelPixels?.()
+ el('excerpt').replaceChildren()
+ el('evidence').hidden=true
+ el('evidence').open=el('recovery').open=false
+ el('incident').value=''
+ recovery()
  el('choices').replaceChildren()
  el('choices').hidden=true
  progress(false)
@@ -590,13 +702,14 @@ el('scan').onclick=()=>{
  if(/^upi:/i.test(msg.value.trim()))return showPayment(msg.value)
  const {flags,high,masked,category,reason}=analyze(msg.value,el('sender').value||'')
  if(flags.length){
+  evidence(masked)
   el('category').textContent=tr('patternLabel')+' · '+categoryText(category)+(!lang&&reason&&!flags.includes(reason)?' — '+reason:'')
   el('category').hidden=false
  }
  risk(high?'high':flags.length?'check':'none')
  el('level').textContent=tr(high?'high':flags.length?'check':'none')
- for(const f of flags){const li=document.createElement('li');li.textContent=lang&&f===reason?tr('protect'):translateReason(f);el('signals').append(li)}
- el('advice').textContent=category==='Digital arrest scam'?tr('endCall'):tr(flags.length?'protect':'caution')
+ for(const f of flags){if(lang&&f===reason)continue;const li=document.createElement('li');li.textContent=translateReason(f);el('signals').append(li)}
+ el('advice').textContent=tr(flags.length?tipFor(category):'caution')
  el('privacy').hidden=false;el('masked').value=masked
  reveal()
 }
@@ -841,11 +954,12 @@ el('share').onclick=async()=>{
  }catch(e){if(e.name!=='AbortError')el('summary').select()}
 }
 el('voice').onclick=()=>{
+ const spoken=el('recovery').open&&el('steps').textContent?el('steps'):el('advice')
  const synth=globalThis.speechSynthesis
  const v=synth?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(['en','ta','hi'][lang]))
  if(!v){
   el('notice').textContent=tr('unavailable')
-  for(const [index,node] of [el('directive'),el('advice')].filter(n=>n.textContent).entries()){
+  for(const [index,node] of [el('directive'),spoken].filter(n=>n.textContent).entries()){
    const step=document.createElement('p')
    step.textContent=(index+1)+'. '+node.textContent
    el('notice').append(step)
@@ -853,18 +967,22 @@ el('voice').onclick=()=>{
   return
  }
  synth.cancel()
- const speech=new SpeechSynthesisUtterance([el('level'),el('directive'),el('advice'),el('urgentCall')].slice(0,el('emergency').hidden?3:4).map(node=>node.textContent).join('. '))
+ const speech=new SpeechSynthesisUtterance([el('level'),el('directive'),spoken,el('urgentCall')].slice(0,el('emergency').hidden?3:4).map(node=>node.textContent).join('. '))
  speech.voice=v;speech.lang=v.lang;synth.speak(speech)
 }
 el('language').onchange=()=>{
+ const selected=el('incident').value,expanded=el('recovery').open
  lang=Number(el('language').value)
  document.documentElement.lang=['en','ta','hi'][lang]
- for(const key of ['paste','senderLabel','draft','semantic','urgentCall','footerText','samples','qrLabel','photoLabel','amountLabel','idLabel','localOnly','privateLabel','compareTitle','bank','job','ta','upi','limit','heading','title','intro','report','voice','family','share','help','urgent','academy','clear','scan'])el(key).textContent=tr(key)
+ for(const key of ['callIndia','easy','evidenceTitle','evidenceHint','recover','situation','paid','shared','opened','installed','lostSIM','threatened','paste','senderLabel','draft','semantic','urgentCall','footerText','samples','qrLabel','photoLabel','amountLabel','idLabel','localOnly','privateLabel','compareTitle','bank','job','ta','upi','limit','heading','title','intro','report','voice','family','share','help','urgent','academy','clear','scan'])el(key).textContent=tr(key)
  msg.placeholder=tr('hint')
  question()
  if(pendingScan){progress(true);el('level').textContent=tr(pendingScan);el('advice').textContent=tr('processing');return}
  reset()
  if(msg.value.trim())el('scan').onclick()
+ el('incident').value=selected
+ el('recovery').open=expanded
+ recovery()
 }
 question()
 // Only packaged builds include the manifest and a complete offline asset set.

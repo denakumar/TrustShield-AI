@@ -1,5 +1,5 @@
 {
-  "name":"trustshield-ai","version":"0.9.1","private":true,
+  "name":"trustshield-ai","version":"0.9.2","private":true,
   "scripts":{"start":"node server.js","test":"node test.js","browser":"node browser-test.js"},
   "dependencies":{"onnxruntime-web":"1.20.1","jsqr":"1.4.0","tesseract.js":"6.0.1","tesseract.js-core":"6.0.0","@tesseract.js-data/eng":"1.0.0"},
   "devDependencies":{"@resvg/resvg-js":"2.6.2","playwright":"1.56.1","qrcode":"1.5.4"}

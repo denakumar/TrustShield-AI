@@ -43,3 +43,4 @@ for(const params of ['Shop&asym=Y','Shop&recurrence=RULE%3DMONTHLY','Shop&tr=','
 assert.equal(payment(base+'Shop&tr=TEST').reference,'TEST')
 assert.ok(payment('upi://pay?pa=9000000000@sbi&pn=Government').warnings.length)
 console.log('PASS: sender, fine, SIM, investment, blackmail, domain and mandate checks')
+require('./scenario-test')

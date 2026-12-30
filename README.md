@@ -2,6 +2,16 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
 
+## v0.9.2 · Recovery guidance and accessible reports
+
+Open **Already responded? Get help** in the report, even without a scan. Select the action taken to see guidance for payments, credentials, links, apps or screen sharing, lost SIM service or threats. Read aloud uses the selected guidance while expanded. Changing language retains the selection. Clear removes it. Large text increases control sizes and switches to one column for the current page.
+
+**See warning words** highlights selected phrases in the redacted preview. It is a reading aid, not a full explanation of the score. Automatic redaction can miss details. Message text is not included in family sharing or speech.
+
+Run `node scenario-test.js` for 2,000 synthetic variations of 40 labelled templates (five prefixes, five suffixes and two spacing styles). Before tuning, 875 of 1,000 fraud variants reached high concern and 35 of 1,000 ordinary variants raised warnings. After fixes to spacing, Hindi negation, screen sharing and SMS labels, all variants met their expected outcomes. These same templates informed the changes. The results measure regressions, not field accuracy.
+
+Guidance references include the [Indian reporting portal](https://cybercrime.gov.in/), FTC guidance on [malware](https://consumer.ftc.gov/articles/malware-how-protect-against-detect-and-remove-it) and [SIM swaps](https://consumer.ftc.gov/consumer-alerts/2019/10/sim-swap-scams-how-protect-yourself), and [eSafety guidance on unwanted contact](https://www.esafety.gov.au/key-topics/staying-safe/unwanted-contact).
+
 ## v0.9.1 · Angled QR photos and mobile image processing
 
 If normal and thresholded QR reads both fail, the worker estimates four corners from dark pixels and corrects perspective. This fallback works best with one isolated code against a light background. Crop out other text or dark borders if it fails. Review the recipient and amount independently.
