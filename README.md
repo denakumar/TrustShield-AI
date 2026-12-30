@@ -1,19 +1,35 @@
-# TrustShield AI — Think before you trust.
-Open index.html in a modern browser. No server, build, accounts or dependencies.
-Choose Bank alert and Analyze message. Inspect the warning and masked draft.
-Edit the message to clear results. Open Scam Academy for a refund exercise.
+# TrustShield AI · Think before you trust.
 
-## Scope and privacy
-This prototype uses deterministic JavaScript rules. No trained model, remote service,
-URL lookup or storage. One rule invites review. Two rules or a suspected secret request
-raise high concern. These categories are uncalibrated. Legitimate offers can trigger
-them and convincing scams can pass undetected. English interface with limited Tamil,
-Hindi and Tanglish triggers. Screenshots, payment decoding and full translations are future work.
-Use fictional data. Masking covers some numbers, links, addresses, PAN-like IDs and
-labelled secrets. Names and other private details can remain. Check the draft manually.
-Copying places it on the system clipboard, which may sync across devices.
+## Run v0.2.0
+Open index.html directly for message checks, text masking, pasted UPI links and the quiz.
+For image features download the source ZIP, extract, open a terminal in the folder with
+package.json and use Node.js 24 or newer.
 
-## Development
-Run node test.js with Node 24 or newer. No install step. For history from the release,
-run git clone TrustShield.bundle TrustShield and enter the TrustShield folder.
-See EVIDENCE.md and PLAN.md. Keep new fixtures synthetic.
+```sh
+npm install --omit=dev --ignore-scripts
+npm start
+```
+
+Visit http://127.0.0.1:4173. Installation needs internet. After setup, all scan assets
+come from the local server. Stop with Ctrl+C. No credentials or API keys required.
+
+## Try it with fictional inputs
+1. Choose Bank alert, then Analyze. Review the warning and masked text. Edit the original to reset.
+2. Choose UPI mismatch. Compare ₹499 against ₹99. Change expected amount to 499 and analyze again.
+3. Choose one clear payment QR image or a screenshot of English text (PNG/JPEG/WebP up to 8 MB and 16 MP).
+   Check the extracted text for recognition errors. No camera or money transfer is involved.
+4. Open Scam Academy to practice responding to a refund request.
+
+## Limitations
+Rule-based signals are uncalibrated. Two signals or a secret request raise high concern.
+False alarms and missed threats are possible. Limited Tamil, Hindi and Tanglish triggers.
+English OCR via Tesseract.js. jsQR decodes one QR. Only simple upi://pay links are supported.
+ID, claimed name and amount come from the link. Other payment conditions and signatures
+are not checked. Matching fields cannot authenticate a recipient. Never rely on a scan alone.
+
+Images remain in the browser. No scan history. Review every draft manually. Patterns can miss
+personal data or remove too much. Copying may sync text through your system clipboard.
+
+## Testing
+Run `node test.js` without packages. For the generated image tests use `npm install --ignore-scripts`,
+`npx playwright install chromium`, then `npm run browser`. See EVIDENCE.md for status.

@@ -11,9 +11,19 @@ User selected the name and combined concept, then requested implementation.
 |Test|Node 26.15.0 executed test.js with built-in assertions and simulated DOM. See test-results.txt.|
 |Review|Codex reviewed data handling, added masking for colon or equals labelled secrets and a regression check. No independent review.|
 |Document|README describes setup, scoring, privacy and blind spots. AGENTS.md guides contributions.|
-|Ship|Runnable offline HTML and Git history packaged for local use. Source published on GitHub. Local commit snapshots replayed onto the initial README commit.|
-|Automate|GitHub Actions workflow configured for pushes, pull requests and manual runs. See GitHub Actions for hosted results.|
+|Ship|Runnable offline HTML and Git history packaged for local use. Source published to GitHub via replay of local snapshots.|
+|Automate|GitHub Actions workflow configured for pushes, pull requests and manual runs. Hosted execution pending.|
 
 These checks exercise code paths, not real-world detection accuracy. Edge headless output
 was inconclusive. Browser rendering, keyboard accessibility and clipboard behavior need manual verification.
 Challenge eligibility dates must be checked against the participant's registration window.
+
+## v0.2.0 · 30 December 2026
+Codex (GPT-6 based) implemented image input and UPI comparison in the existing single page.
+Chose same-origin assets to avoid sending screenshots to an OCR provider. Added server.js
+with an allowlist and loopback binding. Reviewed duplicate fields, stale asynchronous results,
+regional digits and masking limits. See test.js and test-results.txt for local checks.
+Local server GET / returned 200 and /test.js and /package.json returned 404.
+npm registry DNS unavailable in this workspace. browser-test.js generates fictional images
+for Chromium to exercise OCR, QR and mobile layout. See Actions for hosted status.
+No detection accuracy or production readiness claim.

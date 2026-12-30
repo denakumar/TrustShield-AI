@@ -1,0 +1,36 @@
+const {chromium}=require('playwright')
+const QR=require('qrcode'),server=require('./server'),assert=require('node:assert/strict')
+async function run(){
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+ let browser
+ try{
+  browser=await chromium.launch()
+  const page=await browser.newPage({viewport:{width:390,height:844}})
+  const origin='http://127.0.0.1:'+server.address().port
+  const external=[]
+  await page.route('**/*',route=>{
+   const url=route.request().url()
+   if(url.startsWith('http')&&new URL(url).origin!==origin){external.push(url);return route.abort()}
+   return route.continue()
+  })
+  await page.goto(origin)
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  await page.click('#bank');await page.click('#scan')
+  assert.equal(await page.textContent('#level'),'High concern')
+  const file=buffer=>({name:'sample.png',mimeType:'image/png',buffer})
+  await page.setInputFiles('#qr',file(await QR.toBuffer('upi://pay?pa=demo@fictional.invalid&am=55&cu=INR')))
+  await page.waitForSelector('#signals li:has-text("demo@fictional.invalid")')
+  const png=await page.evaluate(()=>{
+   const canvas=document.createElement('canvas');canvas.width=860;canvas.height=180
+   const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,860,180)
+   ctx.fillStyle='black';ctx.font='bold 64px Arial';ctx.fillText('SEND OTP NOW',40,110)
+   return canvas.toDataURL().split(',')[1]
+  })
+  await page.setInputFiles('#photo',file(Buffer.from(png,'base64')))
+  await page.waitForFunction(()=>document.querySelector('#level').textContent==='High concern',null,{timeout:90000})
+  assert.match(await page.inputValue('#msg'),/OTP/i)
+  assert.deepEqual(external,[])
+  console.log('PASS: mobile width, bank demo, QR decoding, English OCR, request isolation')
+ }finally{await browser?.close();server.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})

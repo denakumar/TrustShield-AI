@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' blob:; img-src data: blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <title>TrustShield AI · Message check</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#f1f6f5;color:#112e37;font:16px/1.55 system-ui;max-width:1080px;padding:0 5% 60px}
@@ -10,19 +10,49 @@ section,aside,details{padding:clamp(16px,3vw,30px);background:white;border-radiu
 textarea{display:block;width:100%;font:inherit;padding:14px;border:1px solid #9ab8b7;background:#f8fbfb;border-radius:12px;resize:vertical;margin:14px 0}
 button{font:600 14px system-ui;cursor:pointer;background:#e7f3ef;color:#035a51;border:0;padding:11px 14px;border-radius:10px}button:hover{filter:brightness(.93)}#scan{background:#007565;color:white;flex:1;padding:14px}summary{cursor:pointer;font-weight:bold}li{margin-bottom:10px}aside button{background:#aaf2d9}footer{margin-top:20px;font-size:14px} :focus-visible{outline:3px solid #ed982e;outline-offset:3px}
 @media(max-width:750px){main{grid-template-columns:1fr}h1{margin-top:28px}}
+body{max-width:1250px;background:radial-gradient(ellipse at top right,#d4f5e7,transparent 52%),#f3f6f6}aside{overflow-wrap:anywhere;background:linear-gradient(140deg,#103840,#09272f);position:relative}aside h2{font-size:29px;line-height:1.2;margin:14px 0}aside:after{display:block;content:"";height:4px;width:52px;border-radius:6px;background:#82e6c1;margin-top:32px}header small{background:white;border-radius:30px;padding:6px 12px}main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.tools{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}.tools label{flex:1;min-width:130px;font-size:14px;font-weight:600}.tools input{width:100%;min-width:0;display:block;background:#fff;border-radius:9px;border:1px solid #a0bdb7;padding:10px;margin-top:5px;color:inherit;font:inherit}.tools input::file-selector-button{background:#d9f4ec;color:#065748;border:0;padding:7px;border-radius:6px;cursor:pointer}section details{box-shadow:none;padding:10px 0;color:#17584f;font-size:14px}section details .tools{margin:10px 0}#signals{padding-left:20px}#signals li{padding-bottom:10px;border-bottom:1px solid #ffffff26}footer{margin-bottom:32px}#msg{margin-bottom:4px}#scan{font-size:16px}@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}header{font-size:18px}small{font-size:12px}}
 </style>
-<header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><small>● Offline mode</small></header>
+<header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><small>● On-device checks</small></header>
 <h1>Think before <em>you trust.</em></h1>
-<p>Check a message for warning signs and mask private details before forwarding it.</p>
-<main><section><h2><label for="msg">Check a message</label></h2>
-<nav>Try a sample <button id="bank">Bank alert</button><button id="job">Job offer</button><button id="ta">Tanglish</button></nav>
-<textarea id="msg" maxlength="6000" rows="8" spellcheck="false" autocomplete="off" placeholder="Paste a suspicious message here. Leave out real passwords, PINs and codes."></textarea>
-<nav><button id="scan">Analyze message →</button><button id="clear">Clear</button></nav></section>
+<p>Spot suspicious messages, compare UPI details and mask private information.</p>
+<main><section><h2><label for="msg">Message or UPI link</label></h2>
+<div class="tools"><label>Screenshot · English OCR<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label><label>Payment QR image<input type="file" id="qr" accept="image/png,image/jpeg,image/webp"></label></div>
+<nav>Try a sample <button id="bank">Bank alert</button><button id="job">Job offer</button><button id="ta">Tanglish</button><button id="upi">UPI mismatch</button></nav>
+<textarea id="msg" maxlength="6000" rows="5" spellcheck="false" autocomplete="off" placeholder="Paste a suspicious message here. Leave out real passwords, PINs and codes."></textarea>
+<details id="compare"><summary>Compare expected UPI details</summary><div class="tools"><label>Expected UPI ID<input id="recipient" autocomplete="off" placeholder="name@bank"></label><label>Expected ₹<input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label></div></details>
+<nav><button id="scan">Analyze →</button><button id="clear">Clear</button></nav></section>
 <aside aria-live="polite"><strong>SAFETY REPORT</strong><h2 id="level">Ready when you are</h2><ul id="signals"></ul><p id="advice">Choose a sample or enter a message. The scanner checks for pressure, requests for money and attempts to obtain secret codes.</p>
 <div id="privacy" hidden><label for="masked">Masked draft · check for names, passwords and missed details</label><textarea id="masked" rows="4"></textarea><button id="copy">Copy draft</button></div></aside></main>
 <details><summary>Scam Academy · Can you spot the trap?</summary><p>A caller offers a refund and asks you to scan a QR code and enter your UPI PIN. What do you do?</p><nav><button id="yes">Enter my PIN</button><button id="no">Stop and verify independently</button></nav><p id="answer" role="status"></p></details>
-<footer>Local rules only · No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</footer>
+<footer>v0.2.0 · Local rules only · No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</footer>
 <script id="engine">
+
+function payment(raw,expected='',amount=''){
+ if(/[\r\n\t]/.test(raw.trim()))throw Error('Paste a single payment link without line breaks.')
+ const input=raw.trim()
+ if(!/^upi:\/\/pay\?/i.test(input)||input.length>3000||/%(?![\da-f]{2})/i.test(input)||input.includes('#'))throw Error('Use one valid upi://pay? payment link.')
+ const params=new URLSearchParams(input.slice(10)), fields=new Map()
+ for(const [key,value] of params){
+   const k=key.toLowerCase()
+   if(fields.has(k)||/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069\ufffd]/.test(value))throw Error('Ambiguous or damaged payment data. Do not proceed.')
+   fields.set(k,value)
+ }
+ const id=fields.get('pa'),price=fields.get('am'),warnings=[]
+ const valid=n=>/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/.test(n)&&Number(n)>0
+ if(!/^[\w.-]+@[a-z\d.-]+$/i.test(id||'')||fields.has('cu')&&fields.get('cu')!=='INR'||price!==undefined&&!valid(price))throw Error('Check the UPI ID, INR currency and amount.')
+ if(expected.trim()&&id.toLowerCase()!==expected.trim().toLowerCase())warnings.push('Recipient differs from the expected UPI ID.')
+ if(amount.trim()&&!valid(amount.trim()))throw Error('Expected amount must be positive, with at most two decimal places.')
+ if(!price)warnings.push('The code leaves the amount open.')
+ else if(amount.trim()&&Number(price)!==Number(amount))warnings.push('Amount differs from your expectation.')
+ return {id,price,name:fields.get('pn')||'Not supplied',warnings}
+}
+function maskMore(input){
+ return input.replace(/[\u0660-\u0669\u0966-\u096f\u0be6-\u0bef]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)<0x966?0x660:c.charCodeAt(0)<0xbe6?0x966:0xbe6)))
+ .replace(/upi:\/\/\S+/gi,'[payment]')
+ .replace(/\b(?:name|address|dob|date of birth|password|passcode|pin|cvv|otp|aadhaar|account number)\s*[:=][^\n]*/gi,m=>m.split(/[:=]/)[0]+' [hidden]')
+ .replace(/(?:\+?\d[ .()-]*){7,}\d/g,'[number]')
+}
+
 function analyze(raw){
  const text=raw.normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g,'')
  const tests=[
@@ -34,23 +64,25 @@ function analyze(raw){
  const request=text.split(/[.!?;\n]/).some(s=>/otp|one.time password|upi pin|password|ஓடிபி|ओटीपी/i.test(s)&&
  /send|share|tell|give|reply|enter|sollu|anup|சொல்ல|அனுப்ப|बताओ|भेज/i.test(s.replace(/\b(?:never|do not|don't)\s+(?:share|send|tell|give|enter)\b/gi,'')))
  if(request) flags.unshift('Someone appears to be asking for a secret code or password.')
- const masked=text.replace(/\b(password|pin|otp)\s*[:=]\s*\S+/gi,'$1 [hidden]').replace(/(?:https?:\/\/|www\.)\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+/g,'[address]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[ID]').replace(/\d(?:[ -]?\d){3,}/g,'[number]')
+ const masked=maskMore(text).replace(/\b(password|pin|otp)\s*[:=]\s*\S+/gi,'$1 [hidden]').replace(/(?:https?:\/\/|www\.)\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+/g,'[address]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[ID]').replace(/\d(?:[ -]?\d){3,}/g,'[number]')
  return {flags,masked,high:request||flags.length>=2}
 }
 </script>
 <script>
 const el=id=>document.getElementById(id), msg=el('msg')
 function reset(){
+ revision++
  el('privacy').hidden=true;el('masked').value='';el('signals').replaceChildren()
  el('level').textContent='Ready to check';el('advice').textContent='Select Analyze message to check this text.'
  el('copy').textContent='Copy draft'
 }
 msg.oninput=reset
 for(const [id,s] of Object.entries({bank:'Your bank account will be blocked within 5 minutes. Share OTP 000000 to update KYC at https://bank.example.invalid',job:'Job offer! Pay a registration fee of ₹1500 to demo@example.invalid to start work from home.',ta:'Unga account block aagum, OTP sollunga.',clear:''}))
- el(id).onclick=()=>{msg.value=s;reset();msg.focus()}
+ el(id).onclick=()=>{msg.value=s;el('recipient').value=el('amount').value='';reset();msg.focus()}
 el('scan').onclick=()=>{
  reset()
  if(!msg.value.trim()){el('advice').textContent='Enter a message first.';msg.focus();return}
+ if(/^upi:/i.test(msg.value.trim()))return showPayment(msg.value)
  const {flags,high,masked}=analyze(msg.value)
  el('level').textContent=high?'High concern':flags.length?'Check carefully':'No rules triggered'
  for(const f of flags){const li=document.createElement('li');li.textContent=f;el('signals').append(li)}
@@ -59,4 +91,72 @@ el('scan').onclick=()=>{
 }
 el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('masked').value);el('copy').textContent='Copied'}catch{el('masked').select();el('copy').textContent='Use your device’s Copy command'}}
 for(const id of ['yes','no'])el(id).onclick=()=>el('answer').textContent=(id==='no'?'Correct. ':'Pause. ')+'Entering a UPI PIN can authorize a payment. You do not need it to receive a refund.'
+
+let revision=0
+function showPayment(value){
+ reset()
+ try{
+  const p=payment(value,el('recipient').value||'',el('amount').value||'')
+  el('level').textContent=p.warnings.length?'Payment warning':'Payment details'
+  for(const line of ['UPI ID · '+p.id,'Claimed name · '+p.name,'Amount · '+(p.price?'₹'+p.price:'Open'),...p.warnings]){
+   const item=document.createElement('li');item.textContent=line;el('signals').append(item)
+  }
+  el('advice').textContent='Unverified payment request. Confirm the ID and amount independently. Scanning here never sends money.'
+ }catch(e){el('level').textContent='Cannot verify link';el('advice').textContent=e.message}
+}
+const scripts={}
+function library(path){
+ if(!scripts[path])scripts[path]=new Promise((resolve,reject)=>{
+ const s=document.createElement('script');s.src=path;s.onload=resolve;s.onerror=()=>{delete scripts[path];reject(Error('Missing image tools. Install packages and restart the local app.'))}
+ document.head.append(s)
+ })
+ return scripts[path]
+}
+async function extract(file,qr){
+ if(file.size>8000000||!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Choose a PNG, JPEG or WebP under 8 MB.')
+ const bitmap=await createImageBitmap(file)
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ try{
+  if(bitmap.width*bitmap.height>16000000)throw Error('Crop the image to under 16 megapixels.')
+  canvas.width=bitmap.width;canvas.height=bitmap.height
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0)
+ }finally{bitmap.close()}
+ if(qr){
+  await library('/qr.js')
+  const {width,height}=canvas
+  const code=jsQR(ctx.getImageData(0,0,width,height).data,width,height)
+  if(!code)throw Error('No readable QR. Crop to one clear payment code.')
+  return code.data
+ }
+ await library('/ocr.js')
+ const base=location.origin
+ const worker=await Tesseract.createWorker('eng',1,{workerPath:base+'/worker.js',corePath:base+'/core',langPath:base,workerBlobURL:false,cacheMethod:'none'})
+ try{return (await worker.recognize(canvas)).data.text.trim()}
+ finally{await worker.terminate()}
+}
+async function readFile(input,qr){
+ const file=input.files[0];input.value=''
+ if(!file)return
+ reset()
+ const current=revision
+ msg.value=''
+ if(location.protocol==='file:'){el('advice').textContent='For images, run npm install and npm start in the project folder. Open http://127.0.0.1:4173.';return}
+ el('level').textContent=qr?'Reading QR…':'Reading screenshot…'
+ el('advice').textContent='Processing on this device. Review extracted text for errors.'
+ try{
+  const result=await extract(file,qr)
+  if(current!==revision)return
+  if(!result||result.length>6000)throw Error('No usable text. Crop the image or paste text.')
+  msg.value=result
+  if(qr){el('compare').open=true;showPayment(result)}
+  else{el('scan').onclick();el('advice').textContent+=' Check OCR text against the original.'}
+ }catch(e){
+  if(current===revision){el('level').textContent='Image unavailable';el('advice').textContent=e.message||'Check local installation or try another image.'}
+ }
+}
+for(const id of ['recipient','amount'])el(id).oninput=reset
+for(const id of ['photo','qr'])el(id).onchange=()=>readFile(el(id),id==='qr')
+el('upi').onclick=()=>{reset();el('compare').open=true;msg.value='upi://pay?pa=sample%40fictional.invalid&pn=Example&am=499&cu=INR';el('recipient').value='sample@fictional.invalid';el('amount').value='99';showPayment(msg.value)}
+el('masked').oninput=()=>el('copy').textContent='Copy draft'
+
 </script></html>
