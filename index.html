@@ -106,6 +106,15 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 #imageLanguage{min-width:0;max-width:100%;flex:1 1 170px}
 .easy #imageOptions{font-size:19px}
 @media(max-width:540px){#imageLanguage{font-size:16px}}
+#pace{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;gap:8px}
+#slow{accent-color:#006653;width:22px;height:22px;min-height:0}
+#audioGuide{padding:12px 15px;background:#f1f6f5;border-radius:12px;margin:6px 0 16px}
+#audioSteps{padding-left:1.6em;margin:0}
+#audioSteps li{padding:6px}
+#audioSteps [aria-current]{background:white;border-left:4px solid var(--accent);font-weight:700}
+#audioStatus{margin:0 0 10px}
+#approx{background:#006653;color:white}
+.easy #pace{min-height:56px}
 </style>
 <header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><select id="language" aria-label="Language"><option value="0">English</option><option value="1">தமிழ்</option><option value="2">हिन्दी</option></select><small id="localOnly">● On-device checks</small><button id="easy" aria-pressed="false">Large text</button></header>
 <div class="hero"><div><h1 id="title">Think before <em>you trust.</em></h1>
@@ -142,12 +151,18 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 <details id="evidence" hidden><summary id="evidenceTitle">See warning words</summary>
 <p id="evidenceHint">Some details are hidden. Highlighted words need context.</p>
 <p id="excerpt" dir="auto" tabindex="0" aria-live="off"></p></details>
-<nav><button id="voice">Read aloud</button><button id="family">Ask family</button></nav><p id="notice" role="status"></p>
+<nav><button id="voice">Read aloud</button><button id="family">Ask family</button></nav>
+<label id="pace"><input id="slow" type="checkbox"><span id="slowLabel">Slower speech</span></label>
+<div id="audioGuide" hidden aria-live="off">
+<p id="audioStatus" role="status"></p>
+<button id="approx" hidden>Try a spoken summary</button>
+<ol id="audioSteps"></ol>
+</div><p id="notice" role="status"></p>
 <div hidden id="note"><textarea id="summary" aria-label="Family message" rows="4" readonly></textarea><button id="share">Choose recipient</button></div>
 <div id="privacy" hidden><button id="semantic">Check for other warning signs</button><p id="meaning" role="status"></p><details id="previewDraft"><summary id="draft">Preview before sharing</summary><label id="privateLabel" for="masked">Some details are hidden. Check for names, codes and links before sharing.</label><textarea id="masked" spellcheck="false" readonly rows="4"></textarea><button id="copy">Copy draft</button></details></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
 <div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><p id="urgent">Contact your bank immediately through its official channel. Call 1930 to report financial cyber fraud. Keep receipts and screenshots.</p><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
 <details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
-</div><footer>v0.9.3 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
+</div><footer>v0.9.4 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
 <script id="engine">
 
 function payment(raw,expected='',amount=''){
@@ -450,6 +465,12 @@ function analyze(raw,sender=''){
 </script>
 <script>
 const words={
+ slowLabel:['Slower speech','மெதுவாக வாசிக்கவும்','धीरे पढ़ें'],
+ stopVoice:['Stop reading','வாசிப்பதை நிறுத்து','पढ़ना रोकें'],
+ playing:['Reading safety steps','பாதுகாப்பு வழிமுறைகள் வாசிக்கப்படுகின்றன','सुरक्षा के कदम पढ़े जा रहे हैं'],
+ approxPlaying:['Reading a short summary','சுருக்கம் வாசிக்கப்படுகிறது','सारांश पढ़ा जा रहा है'],
+ approx:['Try a spoken summary','தங்கிலீஷில் கேட்கவும்','हिंग्लिश में सुनें'],
+ approxHint:['An English voice can read a short summary. Pronunciation may vary.','தமிழ்க் குரல் கிடைக்கவில்லை. ஆங்கிலக் குரலில் தமிழ்ச் சுருக்கத்தைக் கேட்கலாம். உச்சரிப்பு மாறலாம்.','हिंदी की आवाज़ उपलब्ध नहीं है। अंग्रेज़ी आवाज़ में हिंदी का सारांश सुन सकते हैं। उच्चारण अलग हो सकता है।'],
  callIndia:['India · 1930','இந்தியா · 1930','भारत · 1930'],
  easy:['Large text','பெரிய எழுத்து','बड़े अक्षर'],
  evidenceTitle:['See warning words','எச்சரிக்கைச் சொற்களைப் பார்க்க','चेतावनी वाले शब्द देखें'],
@@ -638,7 +659,7 @@ function evidence(masked){
  if(last){out.append(masked.slice(last));el('evidence').hidden=false}
 }
 function recovery(){
- globalThis.speechSynthesis?.cancel()
+ stopReading()
  const key=el('incident').value
  el('selectedIssue').hidden=!key
  el('selectedIssue').textContent=key?tr(key):''
@@ -656,13 +677,16 @@ function reveal(){
   el('panel').scrollIntoView({block:'start',behavior:'instant'})
  }
 }
+let reportState='idle',reportTip='hint'
 function risk(state){
+ reportState=state
  el('panel').setAttribute('data-state',state)
  el('directive').hidden=state==='idle'
  el('directive').textContent=state==='idle'?'':tr(state==='high'?'stop':state==='check'?'verify':'relief')
  el('emergency').hidden=state!=='high'
 }
 function progress(active){
+ el('voice').disabled=active
  el('imageLanguage').disabled=active
  el('feedback').className=active?'busy':''
  el('feedback').textContent=active?tr('processing'):''
@@ -696,7 +720,7 @@ function reset(){
  revision++;pendingScan=null
  el('category').hidden=true;el('category').textContent=''
  risk('idle')
- globalThis.speechSynthesis?.cancel()
+ reportTip='hint'
  el('note').hidden=true;el('summary').value='';el('notice').textContent=''
  el('privacy').hidden=true;el('masked').value='';el('signals').replaceChildren()
  el('level').textContent=tr('ready');el('advice').textContent=tr('hint')
@@ -735,7 +759,8 @@ el('scan').onclick=()=>{
  risk(high?'high':flags.length?'check':'none')
  el('level').textContent=tr(high?'high':flags.length?'check':'none')
  for(const f of flags){if(lang&&f===reason)continue;const li=document.createElement('li');li.textContent=translateReason(f);el('signals').append(li)}
- el('advice').textContent=tr(flags.length?tipFor(category):'caution')
+ reportTip=flags.length?tipFor(category):null
+ el('advice').textContent=tr(reportTip||'caution')
  el('privacy').hidden=false;el('masked').value=masked
  imageAdvice()
  reveal()
@@ -754,8 +779,9 @@ function showPayment(value){
   for(const line of [tr('identity')+' · '+p.id,tr('payName')+' · '+(p.name==='Not supplied'?tr('absent'):p.name),tr('payAmount')+' · '+(p.price?'₹'+p.price:tr('openAmount')),...p.warnings.map(w=>w.startsWith('Amount')?tr('mismatch'):w.startsWith('Recipient')?tr('wrongId'):!lang?w:tr(w.includes('link')?'payURL':w.includes('reference')?'payReference':w.includes('organization')?'payOrg':'payTerms'))]){
    const item=document.createElement('li');item.textContent=line;el('signals').append(item)
   }
-  el('advice').textContent=tr('reviewPay')
- }catch(e){risk('check');el('level').textContent=tr('invalid');el('advice').textContent=lang?tr('verifyFields'):e.message}
+  reportTip='reviewPay'
+  el('advice').textContent=tr(reportTip)
+ }catch(e){reportTip='verifyFields';risk('check');el('level').textContent=tr('invalid');el('advice').textContent=lang?tr('verifyFields'):e.message}
  imageAdvice()
  reveal()
 }
@@ -947,7 +973,7 @@ async function readFile(input,qr){
   if(qr){el('compare').open=/^upi:/i.test(result.trim());el('scan').onclick()}
   else el('scan').onclick()
  }catch(e){
-  if(current===revision){pendingScan=null;progress(false);el('level').textContent=tr('imageError');el('advice').textContent=lang?tr('retry'):e.message||tr('retry');reveal()}
+  if(current===revision){pendingScan=null;reportTip='retry';progress(false);el('level').textContent=tr('imageError');el('advice').textContent=lang?tr('retry'):e.message||tr('retry');reveal()}
  }
 }
 for(const id of ['recipient','amount'])el(id).oninput=reset
@@ -986,29 +1012,134 @@ el('share').onclick=async()=>{
   else{await navigator.clipboard.writeText(text);el('notice').textContent=tr('pasted')}
  }catch(e){if(e.name!=='AbortError')el('summary').select()}
 }
-el('voice').onclick=()=>{
- const spoken=el('recovery').open&&el('steps').textContent?el('steps'):el('advice')
- const synth=globalThis.speechSynthesis
- const v=synth?.getVoices().find(v=>v.localService&&v.lang.toLowerCase().startsWith(['en','ta','hi'][lang]))
- if(!v){
-  el('notice').textContent=tr('unavailable')
-  for(const [index,node] of [el('directive'),spoken].filter(n=>n.textContent).entries()){
-   const step=document.createElement('p')
-   step.textContent=(index+1)+'. '+node.textContent
-   el('notice').append(step)
-  }
-  return
- }
- synth.cancel()
- const speech=new SpeechSynthesisUtterance([el('level'),el('directive'),spoken,el('urgentCall')].slice(0,el('emergency').hidden?3:4).map(node=>node.textContent).join('. '))
- speech.voice=v;speech.lang=v.lang;synth.speak(speech)
+// Fixed, short spoken summaries for devices with only a local English voice.
+// Never pass the message, QR payload, account details or highlighted excerpts to speech.
+const phonetic={
+ high:['Adhiga aabathu.','Bahut khatra hai.'],
+ check:['Gavanamaaga saripaarkkavum.','Dhyaan se jaanch karein.'],
+ none:['Echarikkai arikurigal illai.','Khatre ke sanket nahin mile.'],
+ stop:['Panam anuppaatheenga. Link thirakkaatheenga. Code sollaatheenga.','Paise mat bhejiye. Link mat kholiye. Code mat bataaiye.'],
+ verify:['Nambagamaana ennil azhaithu urudhi seiyunga.','Bharosemand number par call karke pushti karein.'],
+ relief:['Paadhukaappukku utharavaadham illai.','Suraksha ki guarantee nahin hai.'],
+ urgentCall:['Indhiyaavil panam izhandhaal, one nine three zero vai udane azhaikkavum.','Bharat mein paise gavaaye hain toh one nine three zero par abhi call karein.'],
+ urgent:['Udane bankai azhaikkavum. Indhiyaavil one nine three zero vai azhaikkavum. Raseedhai saemiyunga.','Turant bank ko phone karein. Bharat mein one nine three zero par call karein. Raseed sambhaal kar rakhein.'],
+ sharedHelp:['Bank alladhu sevai niruvanathai udane azhaikkavum. Paadhukaappaana saadhanathil password maatri, matra saadhanangalilirundhu logout seiyunga.','Bank ya seva dene waale se turant baat karein. Surakshit device se password badlein aur doosre session band karein.'],
+ openedHelp:['Pakkathai moodunga. Download seitha file ai thirakkaatheenga. Security scan seiyunga.','Page band karein. Download ki gayi file mat kholiye. Security scan karein.'],
+ installedHelp:['Screen sharing matrum internet ai niruthunga. Veru phone moolam bankai azhaikkavum.','Screen sharing aur internet band karein. Doosre phone se bank ko call karein.'],
+ lostSIMHelp:['Veru phone moolam mobile company ai udane azhaikkavum. Bankukku therivikkavum.','Doosre phone se turant mobile company ko call karein. Bank ko bhi bataaiye.'],
+ threatenedHelp:['Badhil sollaatheenga. Mirattal aadharathai saemithu pugaar seiyunga. Nambikkaiyaanavaridam udhavi kelunga.','Jawaab mat dijiye. Dhamki ka saboot rakhein aur report karein. Bharosemand insaan se madad lein.'],
+ endCall:['Call ai thundiyunga. Screen pagiraatheenga.','Call kaat dijiye. Screen share mat karein.'],
+ remoteTip:['Screen sharing ai niruthunga.','Screen sharing band karein.'],
+ simTip:['Activation message anuppaatheenga. Mobile company ai azhaikkavum.','Activation message forward mat karein. Mobile company ko call karein.'],
+ fineTip:['Abaraadhathai adhigaarapoorva sevaiyil saripaarkkavum. App install seiyaatheenga.','Chalaan ki pushti adhikaarik seva se karein. App install mat karein.'],
+ appTip:['Message il vandha app ai install seiyaatheenga.','Message se aaya app install mat karein.'],
+ codeTip:['Password, pin, O T P pagiraatheenga.','Password, pin, O T P kisi ko mat bataaiye.'],
+ reversalTip:['Panathai thiruppum mun bank kanakkai saripaarkkavum.','Paise lautaane se pehle bank khaata jaanchein.'],
+ upiTip:['Panam pera Q R scan seiyaatheenga. Bank app il saripaarkkavum.','Paise lene ke liye Q R scan mat karein. Bank app mein jaanchein.'],
+ gainTip:['Nichaya laabam endra vaakkuruthiyai nambi panam anuppaatheenga.','Pakka munaafa sun kar paise mat bhejiye.'],
+ linkTip:['Bank app ai neengale thirakkavum. Message link ai thirakkaatheenga.','Asli app khud kholiye. Message ka link mat kholiye.'],
+ feeTip:['Kattanam seluthum mun niruvanathai neradiyaaga thodarbu kollunga.','Fees dene se pehle sanstha se seedhe baat karein.'],
+ protect:['Badhil sollum mun thaniyaaga saripaarkkavum.','Jawaab dene se pehle khud pushti karein.'],
+ reviewPay:['Panam perubavar matrum thogaiyai saripaarkkavum.','Paise lene waale ka naam aur rakam jaanchein.'],
+ verifyFields:['U P I mugavariyaiyum thogaiyaiyum saripaarkkavum.','U P I I D aur rakam jaanchein.'],
+ uncertainImage:['Sila vaarthaigal vidupadalaam. Padathai oppittu meendum saripaarkkavum.','Kuch shabd chhoot sakte hain. Tasveer se milaakar dobara jaanchein.'],
+ original:['Padathudan uraiyai oppidunga.','Tasveer se shabd milaayein.'],
+ hint:['Seidhiyai ottavum. Ragasiyangalai pagiraatheenga.','Sandesh paste karein. Gupt code mat daalein.'],
+ retry:['Thelivaana padathai thaervu seiyunga.','Saaf tasveer chunein.']
 }
+let playback=null
+function guidanceKeys(){
+ const incident=el('recovery').open&&el('incident').value
+ const keys=[]
+ if(reportState!=='idle')keys.push(reportState,{high:'stop',check:'verify',none:'relief'}[reportState])
+ if(incident)keys.push(incident==='paid'?'urgent':incident+'Help')
+ else{
+  if(reportTip)keys.push(reportTip)
+  if(imageReview&&reportState!=='idle')keys.push(imageReview.uncertain?'uncertainImage':'original')
+ }
+ if(reportState==='high'&&incident!=='paid')keys.push('urgentCall')
+ return [...new Set(keys)]
+}
+function stopReading(){
+ const old=playback
+ playback=null
+ if(old){
+  clearTimeout(old.timer)
+  globalThis.speechSynthesis?.cancel()
+ }
+ el('voice').textContent=tr('voice')
+ el('audioStatus').textContent=''
+ el('audioGuide').hidden=true
+ el('audioSteps').replaceChildren()
+ el('approx').hidden=true
+}
+function localVoice(code){
+ try{
+  const voices=globalThis.speechSynthesis?.getVoices().filter(v=>v.localService===true&&v.lang.toLowerCase().split(/[-_]/)[0]===code)||[]
+  return voices.find(v=>/[-_]in$/i.test(v.lang))||voices[0]
+ }catch{return null}
+}
+function readGuidance(approximate){
+ stopReading()
+ const keys=guidanceKeys()
+ const nodes=keys.map(key=>{
+  const item=document.createElement('li')
+  item.textContent=tr(key)
+  el('audioSteps').append(item)
+  return item
+ })
+ el('audioGuide').hidden=false
+ function fallback(){
+  stopReading()
+  el('audioGuide').hidden=false
+  el('audioSteps').append(...nodes)
+  for(const node of nodes)node.removeAttribute?.('aria-current')
+  const offer=lang>0&&!approximate&&localVoice('en')&&globalThis.SpeechSynthesisUtterance
+  el('approx').hidden=!offer
+  el('audioStatus').textContent=tr(offer?'approxHint':'unavailable')
+ }
+ const voice=localVoice(approximate?'en':['en','ta','hi'][lang])
+ if(!voice||!globalThis.SpeechSynthesisUtterance)return fallback()
+ const run=playback={timer:null}
+ el('voice').textContent=tr('stopVoice')
+ el('audioStatus').textContent=tr(approximate?'approxPlaying':'playing')
+ function next(index){
+  if(playback!==run)return
+  clearTimeout(run.timer)
+  if(index>0)nodes[index-1].removeAttribute('aria-current')
+  if(index===keys.length){stopReading();return}
+  const key=keys[index]
+  const line=approximate?phonetic[key]?.[lang-1]:tr(key).replace(/1930/g,'1 9 3 0')
+  if(!line)return fallback()
+  nodes[index].setAttribute('aria-current','step')
+  try{
+   const speech=new SpeechSynthesisUtterance(line)
+   speech.voice=voice
+   speech.lang=voice.lang
+   speech.rate=el('slow').checked?0.75:1
+   run.current=speech
+   speech.onend=()=>{if(run.current===speech)next(index+1)}
+   speech.onerror=()=>{if(playback===run&&run.current===speech)fallback()}
+   run.timer=setTimeout(()=>{if(playback===run)fallback()},60000)
+   globalThis.speechSynthesis.speak(speech)
+  }catch{fallback()}
+ }
+ next(0)
+}
+el('voice').onclick=()=>playback?stopReading():readGuidance(false)
+el('approx').onclick=()=>{
+ el('voice').focus()
+ readGuidance(true)
+}
+el('slow').onchange=()=>{if(playback)stopReading()}
+el('recovery').ontoggle=()=>{if(playback||!el('audioGuide').hidden)stopReading()}
+globalThis.addEventListener?.('pagehide',stopReading)
 el('language').onchange=()=>{
  const selected=el('incident').value,expanded=el('recovery').open
  lang=Number(el('language').value)
  if(!manualImageLanguage)el('imageLanguage').value=imageLanguages[lang]
  document.documentElement.lang=['en','ta','hi'][lang]
- for(const key of ['imageLabel','callIndia','easy','evidenceTitle','evidenceHint','recover','situation','paid','shared','opened','installed','lostSIM','threatened','paste','senderLabel','draft','semantic','urgentCall','footerText','samples','qrLabel','photoLabel','amountLabel','idLabel','localOnly','privateLabel','compareTitle','bank','job','ta','upi','limit','heading','title','intro','report','voice','family','share','help','urgent','academy','clear','scan'])el(key).textContent=tr(key)
+ for(const key of ['slowLabel','approx','imageLabel','callIndia','easy','evidenceTitle','evidenceHint','recover','situation','paid','shared','opened','installed','lostSIM','threatened','paste','senderLabel','draft','semantic','urgentCall','footerText','samples','qrLabel','photoLabel','amountLabel','idLabel','localOnly','privateLabel','compareTitle','bank','job','ta','upi','limit','heading','title','intro','report','voice','family','share','help','urgent','academy','clear','scan'])el(key).textContent=tr(key)
  msg.placeholder=tr('hint')
  question()
  if(pendingScan){progress(true);el('level').textContent=tr(pendingScan);el('advice').textContent=tr('processing');return}

@@ -2,6 +2,12 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
 
+## v0.9.4 · Accessible audio
+
+Read aloud plays numbered safety steps using a voice marked local by the browser. Slower speech changes the reading rate. Stop reading, Clear, editing a message or changing the language stops playback. If Tamil or Hindi speech is unavailable, a separate button offers an approximate Tanglish or Hinglish summary using a local English voice. Full instructions remain visible in the selected language. Names, payment fields and message text are never used to construct speech.
+
+Run `node accessibility-test.js` to check six page states with axe, keyboard controls, forced colors and simulated voice selection. Device voice availability and pronunciation need listening tests.
+
 ## v0.9.3 · Tamil and Hindi screenshots
 
 Select **Screenshot language** before picking an image. English, Tamil with English, and Hindi with English are available. The default follows the interface until you choose a language manually. An upload keeps its original recognition language even if the interface changes during processing. Change the selection and upload again to retry.

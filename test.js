@@ -50,7 +50,7 @@ for(const [i,result] of ['High concern','அதிக ஆபத்து','अ�
  assert.equal(elements.level.textContent,result)
  elements.family.onclick()
  assert.ok(elements.summary.value&&!elements.summary.value.includes('000000'))
- elements.voice.onclick();assert.ok(elements.notice.textContent)
+ elements.voice.onclick();assert.ok(elements.audioStatus.textContent);assert.equal(elements.audioGuide.hidden,false)
  elements.clear.onclick();assert.equal(elements.summary.value,'')
 }
 for(const id of ['no','yes','no']){
