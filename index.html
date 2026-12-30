@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>TrustShield AI · Message check</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f1f6f5;color:#112e37;font:16px/1.55 system-ui;max-width:1080px;padding:0 5% 60px}
+header,nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #cededb;font-size:21px;letter-spacing:-.7px}svg{width:34px}small{margin-left:auto;color:#126555;font-size:14px;letter-spacing:0}
+h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.055em;line-height:1.1;margin:48px 0 12px}em{color:#007867;font-style:normal}p{margin:8px 0 20px}main{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin:30px 0 18px}
+section,aside,details{padding:clamp(16px,3vw,30px);background:white;border-radius:20px;box-shadow:0 5px 20px #143b4210}aside{background:#103840;color:white}h2{margin:0 0 14px;font-size:22px}strong{font-size:12px;letter-spacing:2px;color:#81e7cc}
+textarea{display:block;width:100%;font:inherit;padding:14px;border:1px solid #9ab8b7;background:#f8fbfb;border-radius:12px;resize:vertical;margin:14px 0}
+button{font:600 14px system-ui;cursor:pointer;background:#e7f3ef;color:#035a51;border:0;padding:11px 14px;border-radius:10px}button:hover{filter:brightness(.93)}#scan{background:#007565;color:white;flex:1;padding:14px}summary{cursor:pointer;font-weight:bold}li{margin-bottom:10px}aside button{background:#aaf2d9}footer{margin-top:20px;font-size:14px} :focus-visible{outline:3px solid #ed982e;outline-offset:3px}
+@media(max-width:750px){main{grid-template-columns:1fr}h1{margin-top:28px}}
+</style>
+<header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><small>● Offline mode</small></header>
+<h1>Think before <em>you trust.</em></h1>
+<p>Check a message for warning signs and mask private details before forwarding it.</p>
+<main><section><h2><label for="msg">Check a message</label></h2>
+<nav>Try a sample <button id="bank">Bank alert</button><button id="job">Job offer</button><button id="ta">Tanglish</button></nav>
+<textarea id="msg" maxlength="6000" rows="8" spellcheck="false" autocomplete="off" placeholder="Paste a suspicious message here. Leave out real passwords, PINs and codes."></textarea>
+<nav><button id="scan">Analyze message →</button><button id="clear">Clear</button></nav></section>
+<aside aria-live="polite"><strong>SAFETY REPORT</strong><h2 id="level">Ready when you are</h2><ul id="signals"></ul><p id="advice">Choose a sample or enter a message. The scanner checks for pressure, requests for money and attempts to obtain secret codes.</p>
+<div id="privacy" hidden><label for="masked">Masked draft · review before sharing</label><textarea id="masked" rows="4"></textarea><button id="copy">Copy draft</button></div></aside></main>
+<details><summary>Scam Academy · Can you spot the trap?</summary><p>A caller offers a refund and asks you to scan a QR code and enter your UPI PIN. What do you do?</p><nav><button id="yes">Enter my PIN</button><button id="no">Stop and verify independently</button></nav><p id="answer" role="status"></p></details>
+<footer>Local rules only · No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</footer>
+<script id="engine">
+function analyze(raw){
+ const text=raw.normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g,'')
+ const tests=[
+ [/\b(?:urgent|immediately|within \d+ minutes?|block(?:ed)?|suspend(?:ed)?|arrest|expire today)\b|உடனே|तुरंत/i,'Pressure or threats can rush your decision.'],
+ [/\b(?:pay|deposit|transfer|registration fee|processing fee|scan (?:a |the )?qr|panam anupu)\b|செலுத்த|भुगतान/i,'A payment request needs independent verification.'],
+ [/guaranteed (?:return|profit)|lottery|prize|job offer|refund|work from home/i,'An offer or reward may be used as bait.'],
+ [/https?:\/\/|www\.|bit\.ly\//i,'A link is present. Its destination has not been verified.']]
+ const flags=tests.filter(([r])=>r.test(text)).map(t=>t[1])
+ const request=text.split(/[.!?;\n]/).some(s=>/otp|one.time password|upi pin|password|ஓடிபி|ओटीपी/i.test(s)&&
+ /send|share|tell|give|reply|enter|sollu|anup|சொல்ல|அனுப்ப|बताओ|भेज/i.test(s.replace(/\b(?:never|do not|don't)\s+(?:share|send|tell|give|enter)\b/gi,'')))
+ if(request) flags.unshift('Someone appears to be asking for a secret code or password.')
+ const masked=text.replace(/(?:https?:\/\/|www\.)\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+/g,'[address]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[ID]').replace(/\d(?:[ -]?\d){3,}/g,'[number]')
+ return {flags,masked,high:request||flags.length>=2}
+}
+</script>
+<script>
+const el=id=>document.getElementById(id), msg=el('msg')
+function reset(){
+ el('privacy').hidden=true;el('masked').value='';el('signals').replaceChildren()
+ el('level').textContent='Ready to check';el('advice').textContent='Select Analyze message to check this text.'
+ el('copy').textContent='Copy draft'
+}
+msg.oninput=reset
+for(const [id,s] of Object.entries({bank:'Your bank account will be blocked within 5 minutes. Share OTP 000000 to update KYC at https://bank.example.invalid',job:'Job offer! Pay a registration fee of ₹1500 to demo@example.invalid to start work from home.',ta:'Unga account block aagum, OTP sollunga.',clear:''}))
+ el(id).onclick=()=>{msg.value=s;reset();msg.focus()}
+el('scan').onclick=()=>{
+ reset()
+ if(!msg.value.trim()){el('advice').textContent='Enter a message first.';msg.focus();return}
+ const {flags,high,masked}=analyze(msg.value)
+ el('level').textContent=high?'High concern':flags.length?'Check carefully':'No rules triggered'
+ for(const f of flags){const li=document.createElement('li');li.textContent=f;el('signals').append(li)}
+ el('advice').textContent=flags.length?'Pause before replying or paying. Contact the organization through a channel you already trust. Never share a secret code.':'This does not establish safety. Verify the sender independently.'
+ el('privacy').hidden=false;el('masked').value=masked
+}
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('masked').value);el('copy').textContent='Copied'}catch{el('masked').select();el('copy').textContent='Use your device’s Copy command'}}
+for(const id of ['yes','no'])el(id).onclick=()=>el('answer').textContent=(id==='no'?'Correct. ':'Pause. ')+'Entering a UPI PIN can authorize a payment. You do not need it to receive a refund.'
+</script></html>
