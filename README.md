@@ -70,3 +70,12 @@ Use a new holdout for future model changes.
 The responsive scanner includes separate text, screenshot and payment QR controls.
 Run `node smoke.js "path-to-chromium"` for basic local browser checks without npm.
 Use the Playwright suite above for actual 390px and desktop widths plus image recognition.
+
+## External screening check
+[Results for 5,574 public SMS messages](EXTERNAL.md) show that even the broader
+threshold missed 468 of 747 spam messages. Always verify identity separately.
+The corpus labels spam, not verified scams. It cannot establish real-world fraud accuracy.
+
+Download the [UCI collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection)
+and extract it outside this repository. Run `node external.js /path/to/SMSSpamCollection`
+to print only aggregate results. Do not commit or distribute message bodies.

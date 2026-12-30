@@ -71,3 +71,17 @@ build and Pages upload to finish. The publish job succeeded. Browser automation
 tested generated QR and English OCR fixtures in CI. On the public site, Codex
 verified the Bank alert produced High concern, masked the OTP and link, flagged
 the ₹499 mismatch and cleared the report. No real customer messages were used.
+
+## Independent corpus and live layout checks · 30 December 2026
+
+Evaluated the frozen v0.5.0 engine without retraining using the English SMS Spam
+Collection (Almeida and Hidalgo, UCI, CC BY 4.0). Used the unchanged
+[public mirror](https://github.com/veermshah/cs6350-sms-spam-dataset), Git blob
+02462fc99afb936b869333c27668d872b252c811. See EXTERNAL.md for counts, including a
+duplicate sensitivity check. These labels measure spam, not confirmed fraud.
+No raw SMS examples are included. Real-world multilingual scam validation is still open.
+
+On the published site, a 360 × 800 viewport showed the bank alert warning in
+English, Tamil and Hindi without horizontal overflow. Verified reset at desktop width.
+Based on the missed synthetic impersonation cases, added a persistent reminder to
+call a known number. This UI change leaves the evaluated classifier unchanged.

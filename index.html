@@ -48,7 +48,8 @@ aside button{background:#d3f7e9}
 a{color:inherit;font-weight:bold}footer{margin-top:24px;color:#4e676a;font-size:14px}
 :focus-visible,.upload:focus-within{outline:3px solid #db8210;outline-offset:3px}
 html:not([lang=en]) h1{line-height:1.5;letter-spacing:0;font-size:clamp(24px,3.6vw,44px)}
-@media(max-width:850px){main,.links{grid-template-columns:minmax(0,1fr)}.hero svg{display:none}header small{display:none}header{font-size:18px}body{padding:0 4% 28px}.hero{padding:22px 0}#intro{font-size:15px}.upload{font-size:13px;padding:10px 6px}}</style>
+@media(max-width:850px){main,.links{grid-template-columns:minmax(0,1fr)}.hero svg{display:none}header small{display:none}header{font-size:18px}body{padding:0 4% 28px}.hero{padding:22px 0}#intro{font-size:15px}.upload{font-size:13px;padding:10px 6px}}#limit{font-size:14px;color:#d4e3e4;border-top:1px solid #ffffff38;padding-top:15px;margin:20px 0 0}
+</style>
 <header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><select id="language" aria-label="Language"><option value="0">English</option><option value="1">தமிழ்</option><option value="2">हिन्दी</option></select><small>● On-device checks</small></header>
 <div class="hero"><div><h1 id="title">Think before <em>you trust.</em></h1>
 <p id="intro">Spot suspicious messages, compare UPI details and mask private information.</p>
@@ -61,7 +62,7 @@ html:not([lang=en]) h1{line-height:1.5;letter-spacing:0;font-size:clamp(24px,3.6
 <aside id="panel" aria-live="polite"><strong id="report">SAFETY REPORT</strong><h2 id="level">Ready when you are</h2><ul id="signals"></ul><p id="advice">Choose a sample or enter a message. The scanner checks for pressure, requests for money and attempts to obtain secret codes.</p>
 <nav><button id="voice">Read aloud</button><button id="family">Ask family</button></nav><p id="notice" role="status"></p>
 <div hidden id="note"><textarea id="summary" aria-label="Family message" rows="4" readonly></textarea><button id="share">Choose recipient</button></div>
-<div id="privacy" hidden><label for="masked">Masked draft · check for names, passwords and missed details</label><textarea id="masked" rows="4"></textarea><button id="copy">Copy draft</button></div></aside></main>
+<div id="privacy" hidden><label for="masked">Masked draft · check for names, passwords and missed details</label><textarea id="masked" rows="4"></textarea><button id="copy">Copy draft</button></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
 <div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><p id="urgent">Contact your bank immediately through its official channel. Call 1930 to report financial cyber fraud. Keep receipts and screenshots.</p><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
 <details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
 </div><footer>v0.5.0 · Local rules and experimental classifier · No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</footer>
@@ -161,6 +162,7 @@ function analyze(raw){
 </script>
 <script>
 const words={
+ limit:['Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.','மோசடிகள் கண்டறியப்படாமல் போகலாம். புதிய எண்ணிலிருந்து பணம் கேட்டால், ஏற்கெனவே தெரிந்த எண்ணில் அவரை அழைக்கவும்.','कुछ धोखाधड़ियाँ पकड़ में नहीं आतीं। कोई नए नंबर से पैसे माँगे तो उसके पहले से परिचित नंबर पर कॉल करें।'],
  scan:['Analyze →','ஆய்வு செய் →','जाँचें →'],clear:['Clear','அழி','साफ़ करें'],
  heading:['Message or UPI link','செய்தி அல்லது UPI இணைப்பு','संदेश या UPI लिंक'],
  title:['Think before you trust.','நம்பும் முன் சிந்தியுங்கள்.','भरोसा करने से पहले सोचें।'],
@@ -332,7 +334,7 @@ el('voice').onclick=()=>{
 el('language').onchange=()=>{
  lang=Number(el('language').value)
  document.documentElement.lang=['en','ta','hi'][lang]
- for(const key of ['heading','title','intro','report','voice','family','share','help','urgent','academy','clear','scan'])el(key).textContent=tr(key)
+ for(const key of ['limit','heading','title','intro','report','voice','family','share','help','urgent','academy','clear','scan'])el(key).textContent=tr(key)
  msg.placeholder=tr('hint')
  reset();question()
  if(msg.value.trim())el('scan').onclick()
