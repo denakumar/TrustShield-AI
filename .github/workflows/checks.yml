@@ -16,8 +16,9 @@ jobs:
       - run: node verify-model.js
       - run: node evaluate.js > report.md && diff -u METRICS.md report.md
       - run: npm install --ignore-scripts --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium
       - run: npm run browser
+        env:
+          TRUSTSHIELD_BROWSER: chrome
 
       - run: node build.js
       - uses: actions/upload-pages-artifact@v3
