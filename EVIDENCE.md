@@ -27,3 +27,12 @@ Local server GET / returned 200 and /test.js and /package.json returned 404.
 npm registry DNS unavailable in this workspace. browser-test.js generates fictional images
 for Chromium to exercise OCR, QR and mobile layout. See Actions for hosted status.
 No detection accuracy or production readiness claim.
+
+## v0.3.0 · 30 December 2026
+Codex (GPT-6 based) added a 24-example experimental classifier, three-language guidance,
+local speech and a three-round quiz. Family sharing passes only a fixed callback request.
+Regression checks cover familiar phrases alongside an OTP request, token repetition,
+language changes, draft privacy, missing voices and quiz state. Synthetic examples overlap
+training data and only check behavior. Browser speech, system sharing, image processing
+and Pages publishing require separate verification. The workflow builds a static asset
+allowlist and deploys from main after tests.

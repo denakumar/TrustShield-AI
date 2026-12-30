@@ -36,3 +36,26 @@ async function delayed(){
  console.log('PASS: discarded stale OCR result')
 }
 delayed().catch(e=>{console.error(e);process.exitCode=1})
+
+assert.ok(c.analyze('double money crypto').flags.some(x=>x.startsWith('Model')))
+assert.equal(c.analyze('team lunch tomorrow').flags.length,0)
+assert.equal(c.analyze('team lunch tomorrow. send OTP').high,true)
+assert.equal(c.analyze('wallet wallet wallet').flags.length,0)
+assert.ok(c.learned('பணம் இரட்டிப்பு').length)
+assert.ok(c.learned('पैसा दोगुना').length)
+c.document.documentElement={}
+for(const [i,result] of ['High concern','அதிக ஆபத்து','अधिक जोखिम'].entries()){
+ elements.msg.value='Send OTP 000000'
+ elements.language.value=i;elements.language.onchange()
+ assert.equal(elements.level.textContent,result)
+ elements.family.onclick()
+ assert.ok(elements.summary.value&&!elements.summary.value.includes('000000'))
+ elements.voice.onclick();assert.ok(elements.notice.textContent)
+ elements.clear.onclick();assert.equal(elements.summary.value,'')
+}
+for(const id of ['no','yes','no']){
+ elements[id].onclick();assert.match(elements.answer.textContent,/✓/)
+ elements.next.onclick()
+}
+assert.match(elements.prompt.textContent,/^1 \/ 3/)
+console.log('PASS: model, language selection, safe family draft, voice fallback and quiz')

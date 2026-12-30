@@ -21,4 +21,4 @@ const server=http.createServer((req,res)=>{
  fs.createReadStream(path.join(__dirname,file)).pipe(res)
 })
 if(require.main===module)server.listen(4173,'127.0.0.1',()=>console.log('Open http://127.0.0.1:4173'))
-module.exports=server
+module.exports=Object.assign(server,{assets})

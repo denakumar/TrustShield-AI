@@ -1,6 +1,6 @@
 # TrustShield AI · Think before you trust.
 
-## Run v0.2.0
+## Run v0.3.0
 Open index.html directly for message checks, text masking, pasted UPI links and the quiz.
 For image features download the source ZIP, extract, open a terminal in the folder with
 package.json and use Node.js 24 or newer.
@@ -33,3 +33,20 @@ personal data or remove too much. Copying may sync text through your system clip
 ## Testing
 Run `node test.js` without packages. For the generated image tests use `npm install --ignore-scripts`,
 `npx playwright install chromium`, then `npm run browser`. See EVIDENCE.md for status.
+
+## v0.3.0 features
+Select English, Tamil or Hindi for core safety guidance, quiz and emergency help.
+Some controls, errors and payment details remain English. Read aloud requires a matching
+local device voice. Ask family previews a fixed message without scan data. You choose
+the recipient through system sharing or paste the draft yourself. No contact list is read.
+India financial fraud help uses [the national portal](https://cybercrime.gov.in/) and 1930.
+
+A small multinomial naive Bayes classifier learns from 24 fictional examples at startup.
+It uses unique word counts with add-one smoothing. Two contributing words and log odds
+above 0.85 add one signal. This experimental heuristic has no validated accuracy.
+The model cannot remove rule warnings. Never treat a low signal count as approval.
+
+## Publishing
+Set Settings → Pages → Source to GitHub Actions. Run Offline scanner checks on main.
+After tests pass, build.js copies the scanner and local assets into an empty dist/
+directory. Only main deploys the static site. See the Actions job for the published URL.
