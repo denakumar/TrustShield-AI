@@ -2,33 +2,69 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' blob:; img-src data: blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <title>TrustShield AI · Message check</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;background:#f1f6f5;color:#112e37;font:16px/1.55 system-ui;max-width:1080px;padding:0 5% 60px}
-header,nav{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #cededb;font-size:21px;letter-spacing:-.7px}svg{width:34px}small{margin-left:auto;color:#126555;font-size:14px;letter-spacing:0}
-h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.055em;line-height:1.1;margin:48px 0 12px}em{color:#007867;font-style:normal}p{margin:8px 0 20px}main{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;margin:30px 0 18px}
-section,aside,details{padding:clamp(16px,3vw,30px);background:white;border-radius:20px;box-shadow:0 5px 20px #143b4210}aside{background:#103840;color:white}h2{margin:0 0 14px;font-size:22px}strong{font-size:12px;letter-spacing:2px;color:#81e7cc}
-textarea{display:block;width:100%;font:inherit;padding:14px;border:1px solid #9ab8b7;background:#f8fbfb;border-radius:12px;resize:vertical;margin:14px 0}
-button{font:600 14px system-ui;cursor:pointer;background:#e7f3ef;color:#035a51;border:0;padding:11px 14px;border-radius:10px}button:hover{filter:brightness(.93)}#scan{background:#007565;color:white;flex:1;padding:14px}summary{cursor:pointer;font-weight:bold}li{margin-bottom:10px}aside button{background:#aaf2d9}footer{margin-top:20px;font-size:14px} :focus-visible{outline:3px solid #ed982e;outline-offset:3px}
-@media(max-width:750px){main{grid-template-columns:1fr}h1{margin-top:28px}}
-body{max-width:1250px;background:radial-gradient(ellipse at top right,#d4f5e7,transparent 52%),#f3f6f6}aside{overflow-wrap:anywhere;background:linear-gradient(140deg,#103840,#09272f);position:relative}aside h2{font-size:29px;line-height:1.2;margin:14px 0}aside:after{display:block;content:"";height:4px;width:52px;border-radius:6px;background:#82e6c1;margin-top:32px}header small{background:white;border-radius:30px;padding:6px 12px}main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.tools{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}.tools label{flex:1;min-width:130px;font-size:14px;font-weight:600}.tools input{width:100%;min-width:0;display:block;background:#fff;border-radius:9px;border:1px solid #a0bdb7;padding:10px;margin-top:5px;color:inherit;font:inherit}.tools input::file-selector-button{background:#d9f4ec;color:#065748;border:0;padding:7px;border-radius:6px;cursor:pointer}section details{box-shadow:none;padding:10px 0;color:#17584f;font-size:14px}section details .tools{margin:10px 0}#signals{padding-left:20px}#signals li{padding-bottom:10px;border-bottom:1px solid #ffffff26}footer{margin-bottom:32px}#msg{margin-bottom:4px}#scan{font-size:16px}@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}header{font-size:18px}small{font-size:12px}}
-select{font:inherit;font-size:15px;padding:8px;background:white;border:1px solid #9bbdb4;border-radius:10px;color:#11554b;margin-left:auto}header small{margin-left:6px}.emergency{margin:14px 0;color:#7c3724;background:#fff5ec}a{color:inherit;font-weight:700}button:disabled{opacity:.65}#title{overflow-wrap:anywhere}#note{margin-bottom:20px}@media(max-width:550px){header small{display:none}html:not([lang=en]) h1{font-size:26px;line-height:1.5}}
-</style>
+<style>*{box-sizing:border-box}
+:root{--ink:#102e37;--green:#006c55;--edge:#d2ded9}
+body{margin:auto;padding:0 5% 36px;max-width:1260px;background:#f2f6f4;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header,nav,.tools,.hero,.links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid var(--edge);padding:20px 0;font-size:21px;letter-spacing:-.7px}
+header svg{width:32px}small{font-size:13px;color:var(--green);letter-spacing:0}
+select,button,input,textarea{font:inherit;color:inherit;border:1px solid var(--edge);border-radius:10px}
+select{margin-left:auto;padding:8px 12px;background:white;font-size:14px}
+.hero{justify-content:space-between;flex-wrap:nowrap;padding:26px 0}
+.hero svg{width:210px;flex-shrink:0}
+h1{font-size:clamp(31px,4.5vw,58px);line-height:1.15;letter-spacing:-.055em;margin:0 0 12px}
+em{color:var(--green);font-style:normal}#intro{color:#445e65;margin:0}
+main,.links{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:18px;align-items:start}
+.links{margin-top:18px}
+section,aside,.links details{background:white;border:1px solid var(--edge);border-radius:20px;padding:clamp(18px,2.3vw,30px);box-shadow:0 5px 18px #14383107}
+h2{font-size:22px;letter-spacing:-.5px;margin:0 0 14px}
+textarea{display:block;width:100%;resize:vertical;background:#f8faf9;padding:14px;margin:12px 0;color:var(--ink)}
+textarea::placeholder{color:#5b7071}
+button,.upload{cursor:pointer;background:#ecf5f0;color:#075944;padding:10px 13px;font:600 14px/1.4 system-ui;border:1px solid transparent;border-radius:10px}
+button:hover,.upload:hover{filter:brightness(.94)}
+button:disabled{opacity:.65}
+.samples{font-size:13px;color:#556b70;gap:6px}
+.samples button{padding:6px 10px;background:white;border:1px solid var(--edge);border-radius:24px;font-size:13px}
+.tools{margin:14px 0 0}
+.tools label{flex:1;min-width:125px;font-size:14px}
+.upload{display:flex;align-items:center;justify-content:center;gap:7px;position:relative}
+.upload svg{width:20px;flex-shrink:0}
+.upload input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#compare{font-size:14px;margin:16px 0}
+#compare input{width:100%;padding:10px;margin-top:6px}
+summary{cursor:pointer;font-weight:600}
+#scan{background:#006c55;color:white;font-size:16px;padding:13px;flex:1}
+#clear{padding:14px 20px}
+aside{background:#102f39;color:white;border-color:transparent;overflow-wrap:anywhere}
+strong{font-size:12px;letter-spacing:2px;color:#9deacf}
+aside h2{font-size:29px;margin:16px 0 8px;line-height:1.25}
+aside[data-state=high] h2{color:#ffb59c}
+aside[data-state=check] h2{color:#ffe198}
+aside button{background:#d3f7e9}
+#signals{padding-left:18px}li{margin:10px 0}
+#advice{color:#d4e3e4;margin:12px 0 22px}
+#notice:empty{display:none}#privacy,#note{border-top:1px solid #ffffff38;margin-top:22px;padding-top:18px;font-size:14px}
+.links details{padding:21px}.links .emergency{background:#fff5ec;color:#833b22;border-color:#f3d8c8}
+a{color:inherit;font-weight:bold}footer{margin-top:24px;color:#4e676a;font-size:14px}
+:focus-visible,.upload:focus-within{outline:3px solid #db8210;outline-offset:3px}
+html:not([lang=en]) h1{line-height:1.5;letter-spacing:0;font-size:clamp(24px,3.6vw,44px)}
+@media(max-width:850px){main,.links{grid-template-columns:minmax(0,1fr)}.hero svg{display:none}header small{display:none}header{font-size:18px}body{padding:0 4% 28px}.hero{padding:22px 0}#intro{font-size:15px}.upload{font-size:13px;padding:10px 6px}}</style>
 <header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><select id="language" aria-label="Language"><option value="0">English</option><option value="1">தமிழ்</option><option value="2">हिन्दी</option></select><small>● On-device checks</small></header>
-<h1 id="title">Think before <em>you trust.</em></h1>
+<div class="hero"><div><h1 id="title">Think before <em>you trust.</em></h1>
 <p id="intro">Spot suspicious messages, compare UPI details and mask private information.</p>
-<main><section><h2><label id="heading" for="msg">Message or UPI link</label></h2>
-<div class="tools"><label>Screenshot · English OCR<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label><label>Payment QR image<input type="file" id="qr" accept="image/png,image/jpeg,image/webp"></label></div>
-<nav>Try a sample <button id="bank">Bank alert</button><button id="job">Job offer</button><button id="ta">Tanglish</button><button id="upi">UPI mismatch</button></nav>
+</div><svg viewBox="0 0 240 142" aria-hidden="true"><g fill="none" stroke="#badbcf"><ellipse cx="122" cy="74" rx="105" ry="44" transform="rotate(-20 122 74)"/><circle cx="122" cy="71" r="66" stroke-dasharray="3 6"/></g><rect x="47" y="30" width="132" height="82" rx="14" fill="white" stroke="#b4d6cb"/><path d="M66 52H148M66 69H120M66 86H98" stroke="#a6d7c7" stroke-width="8" stroke-linecap="round"/><path d="M157 43L198 58V78Q198 108 157 128Q116 108 116 78V58Z" fill="#00755b"/><path d="M139 82L152 94L177 69" stroke="#cbffe5" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><circle cx="27" cy="93" r="6" fill="#ffa763"/><circle cx="209" cy="31" r="5" fill="#00755b"/></svg></div><main><section><h2><label id="heading" for="msg">Message or UPI link</label></h2>
+<nav class="samples">Try a sample <button id="bank">Bank alert</button><button id="job">Job offer</button><button id="ta">Tanglish</button><button id="upi">UPI mismatch</button></nav>
 <textarea id="msg" maxlength="6000" rows="5" spellcheck="false" autocomplete="off" placeholder="Paste a suspicious message here. Leave out real passwords, PINs and codes."></textarea>
+<div class="tools"><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="M3 19L13 11L21 18"/></svg>Screenshot · EN<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20v1M21 14v1"/></svg>Payment QR<input type="file" id="qr" accept="image/png,image/jpeg,image/webp"></label></div>
 <details id="compare"><summary>Compare expected UPI details</summary><div class="tools"><label>Expected UPI ID<input id="recipient" autocomplete="off" placeholder="name@bank"></label><label>Expected ₹<input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label></div></details>
 <nav><button id="scan">Analyze →</button><button id="clear">Clear</button></nav></section>
-<aside aria-live="polite"><strong id="report">SAFETY REPORT</strong><h2 id="level">Ready when you are</h2><ul id="signals"></ul><p id="advice">Choose a sample or enter a message. The scanner checks for pressure, requests for money and attempts to obtain secret codes.</p>
+<aside id="panel" aria-live="polite"><strong id="report">SAFETY REPORT</strong><h2 id="level">Ready when you are</h2><ul id="signals"></ul><p id="advice">Choose a sample or enter a message. The scanner checks for pressure, requests for money and attempts to obtain secret codes.</p>
 <nav><button id="voice">Read aloud</button><button id="family">Ask family</button></nav><p id="notice" role="status"></p>
 <div hidden id="note"><textarea id="summary" aria-label="Family message" rows="4" readonly></textarea><button id="share">Choose recipient</button></div>
 <div id="privacy" hidden><label for="masked">Masked draft · check for names, passwords and missed details</label><textarea id="masked" rows="4"></textarea><button id="copy">Copy draft</button></div></aside></main>
-<details class="emergency"><summary id="help">Already paid? Get help in India</summary><p id="urgent">Contact your bank immediately through its official channel. Call 1930 to report financial cyber fraud. Keep receipts and screenshots.</p><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
+<div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><p id="urgent">Contact your bank immediately through its official channel. Call 1930 to report financial cyber fraud. Keep receipts and screenshots.</p><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
 <details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
-<footer>v0.3.0 · Local rules only · No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</footer>
+</div><footer>v0.4.0 · Local rules and experimental classifier · No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</footer>
 <script id="engine">
 
 function payment(raw,expected='',amount=''){
@@ -106,7 +142,7 @@ const words={
  report:['SAFETY REPORT','பாதுகாப்பு அறிக்கை','सुरक्षा रिपोर्ट'],
  ready:['Ready to check','ஆய்வுக்குத் தயார்','जाँच के लिए तैयार'],
  hint:['Paste a message or choose a sample. Leave out real passwords and codes.','செய்தியை ஒட்டவும். உண்மையான கடவுச்சொற்களைத் தவிர்க்கவும்.','संदेश डालें। असली पासवर्ड या कोड न लिखें।'],
- high:['High concern','அதிக ஆபத்து','अधिक जोखिम'],check:['Check carefully','கவனமாகச் சரிபார்க்கவும்','ध्यान से जाँचें'],none:['No rules triggered','எச்சரிக்கை எதுவும் இல்லை','कोई संकेत नहीं मिला'],
+ high:['High concern','அதிக ஆபத்து','अधिक जोखिम'],check:['Check carefully','கவனமாகச் சரிபார்க்கவும்','ध्यान से जाँचें'],none:['No warning signs detected','எச்சரிக்கை எதுவும் இல்லை','कोई संकेत नहीं मिला'],
  protect:['Pause. Verify independently before replying or paying. Never share secret codes.','பதில் அளிக்கும் முன் அல்லது பணம் அனுப்பும் முன் தனியாகச் சரிபார்க்கவும். ரகசியக் குறியீட்டைப் பகிராதீர்கள்.','जवाब या भुगतान से पहले अलग से पुष्टि करें। गुप्त कोड कभी साझा न करें।'],
  caution:['This does not establish safety. Verify the sender independently.','இது பாதுகாப்புக்கு உத்தரவாதம் அல்ல. அனுப்பியவரைச் சரிபார்க்கவும்.','यह सुरक्षा की गारंटी नहीं है। भेजने वाले की पुष्टि करें।'],
  voice:['Read aloud','வாசிக்கவும்','सुनें'],family:['Ask family','குடும்ப உதவி','परिवार से पूछें'],
@@ -135,6 +171,7 @@ function translateReason(f){return lang?(reasons.find(r=>f.startsWith(r[0]))?.[l
 const el=id=>document.getElementById(id), msg=el('msg')
 function reset(){
  revision++
+ el('panel').setAttribute('data-state','idle')
  globalThis.speechSynthesis?.cancel()
  el('note').hidden=true;el('summary').value='';el('notice').textContent=''
  el('privacy').hidden=true;el('masked').value='';el('signals').replaceChildren()
@@ -149,6 +186,7 @@ el('scan').onclick=()=>{
  if(!msg.value.trim()){el('advice').textContent='Enter a message first.';msg.focus();return}
  if(/^upi:/i.test(msg.value.trim()))return showPayment(msg.value)
  const {flags,high,masked}=analyze(msg.value)
+ el('panel').setAttribute('data-state',high?'high':flags.length?'check':'none')
  el('level').textContent=tr(high?'high':flags.length?'check':'none')
  for(const f of flags){const li=document.createElement('li');li.textContent=translateReason(f);el('signals').append(li)}
  el('advice').textContent=tr(flags.length?'protect':'caution')
@@ -162,6 +200,7 @@ function showPayment(value){
  reset()
  try{
   const p=payment(value,el('recipient').value||'',el('amount').value||'')
+  el('panel').setAttribute('data-state',p.warnings.length?'high':'check')
   el('level').textContent=tr(p.warnings.length?'warning':'payment')
   for(const line of ['UPI ID · '+p.id,'Claimed name · '+p.name,'Amount · '+(p.price?'₹'+p.price:'Open'),...p.warnings]){
    const item=document.createElement('li');item.textContent=line;el('signals').append(item)

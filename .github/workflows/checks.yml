@@ -11,6 +11,7 @@ jobs:
         with:
           node-version: 24
       - run: node test.js
+      - run: node evaluate.js > report.md && diff -u METRICS.md report.md
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
       - run: npm run browser

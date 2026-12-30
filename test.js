@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm')
 const html=fs.readFileSync('index.html','utf8')
 const elements={}
-for(const [,id] of html.matchAll(/ id="(\w+)"/g))elements[id]={focus(){},replaceChildren(){},append(){}}
+for(const [,id] of html.matchAll(/ id="(\w+)"/g))elements[id]={focus(){},setAttribute(k,v){this[k]=v},replaceChildren(){},append(){}}
 const c={URLSearchParams,document:{getElementById:id=>elements[id],createElement:()=>({})}}
 for(const [,code] of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g))vm.runInNewContext(code,c)
 for(const [s,n] of [['Hello',0],['Never share your OTP',0],['Share OTP',1],['OTP sollunga',1],['ओटीपी भेजें',1],['ஓடிபி சொல்லுங்கள்',1],['pay now',1],['job offer pay immediately',3],['https://example.invalid',1],['send O\u200bTP',1],['Never share OTP. Send OTP',1],['lottery',1]])assert.equal(c.analyze(s).flags.length,n,s)

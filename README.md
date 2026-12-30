@@ -1,6 +1,6 @@
 # TrustShield AI · Think before you trust.
 
-## Run v0.3.0
+## Run v0.4.0
 Open index.html directly for message checks, text masking, pasted UPI links and the quiz.
 For image features download the source ZIP, extract, open a terminal in the folder with
 package.json and use Node.js 24 or newer.
@@ -50,3 +50,15 @@ The model cannot remove rule warnings. Never treat a low signal count as approva
 Set Settings → Pages → Source to GitHub Actions. Run Offline scanner checks on main.
 After tests pass, build.js copies the scanner and local assets into an empty dist/
 directory. Only main deploys the static site. See the Actions job for the published URL.
+
+## v0.4.0 evaluation
+Read [the measured results](METRICS.md). Run `node evaluate.js` to reproduce them.
+The 120 fictional cases are separate from training by exact text, with 60 examples
+per class. Labels describe intended scenarios and can be ambiguous from text alone.
+The evaluation was written by the developer after seeing the rules. It is neither
+a blind external study nor calibrated to real message prevalence.
+Do not use these messages for training. Use a fresh holdout for future claims.
+
+The responsive scanner includes separate text, screenshot and payment QR controls.
+Run `node smoke.js "path-to-chromium"` for basic local browser checks without npm.
+Use the Playwright suite above for actual 390px and desktop widths plus image recognition.

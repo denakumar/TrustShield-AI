@@ -36,3 +36,13 @@ language changes, draft privacy, missing voices and quiz state. Synthetic exampl
 training data and only check behavior. Browser speech, system sharing, image processing
 and Pages publishing require separate verification. The workflow builds a static asset
 allowlist and deploys from main after tests.
+
+## v0.4.0 · 30 December 2026
+Codex (GPT-6 based) redesigned the scanner and authored 120 labelled examples in
+English, Tamil, Hindi and Tanglish. evaluate.js verifies exact training separation,
+computes three confusion matrices per group and lists errors in METRICS.md.
+High concern missed 27 of 60 scams. Treating any signal as positive produced 24 false
+alarms among 60 ordinary cases. Negated requests and indirect requests warrant further
+work. Kept detection unchanged for this benchmark. Added reproducibility checks to CI.
+Node tests passed. The preview connection timed out. Local headless Chrome exited
+before reporting results and Edge returned no DOM. Browser flows remain unverified.
