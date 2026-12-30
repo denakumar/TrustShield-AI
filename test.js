@@ -59,3 +59,13 @@ for(const id of ['no','yes','no']){
 }
 assert.match(elements.prompt.textContent,/^1 \/ 3/)
 console.log('PASS: model, language selection, safe family draft, voice fallback and quiz')
+
+for(const input of ['ஓடிபி சொல்ல வேண்டாம்','ओटीपी मत भेजना','OTP solla koodathu','Never provide your PIN']){
+ assert.equal(c.analyze(input).high,false,input)
+}
+for(const input of ['Never share a code. Send me your PIN','Forward this verification code','ரகசிய எண்ணை சொல்லவும்','पासवर्ड बताओ','OTP anupunga']){
+ assert.equal(c.analyze(input).high,true,input)
+}
+assert.equal(c.analyze('Deposit successfully credited').flags.length,0)
+assert.equal(c.analyze('Pay now').high,false)
+console.log('PASS: multilingual requests, negated advice and receipt context')

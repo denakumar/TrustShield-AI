@@ -2,4 +2,5 @@ PASS: 12 signal cases, 5 masking cases, 3 demo flows, edit reset and empty input
 PASS: labelled secret masking
 PASS: payment validation, mismatches, extended masking and reset
 PASS: model, language selection, safe family draft, voice fallback and quiz
+PASS: multilingual requests, negated advice and receipt context
 PASS: discarded stale OCR result

@@ -46,3 +46,16 @@ alarms among 60 ordinary cases. Negated requests and indirect requests warrant f
 work. Kept detection unchanged for this benchmark. Added reproducibility checks to CI.
 Node tests passed. The preview connection timed out. Local headless Chrome exited
 before reporting results and Edge returned no DOM. Browser flows remain unverified.
+
+## v0.5.0 · 30 December 2026
+Codex (GPT-6 based) expanded training to 128 clauses across four language groups,
+each paired with eight context variants. During development the model overflagged
+"pay now". Removing filler evidence restored the regression test. Context rules
+reduce false alarms for ordinary receipts and negative instructions.
+The detector was committed at 93699bcae608917c3223c080daf25ded65fd1673 before authoring
+fresh.txt. Run node evaluate.js to reproduce the side-by-side results.
+High concern recall increased from 22.5% to 80% on those 80 examples. Its false
+positive rate stayed at 7.5%. Standalone model false alarms increased from 0 to 3.
+Indirect impersonation still needs work. The corpus is synthetic and developer-authored.
+Node regression and benchmark checks ran locally. Registry DNS failed. Direct browser
+file access was blocked. Pages returned 404. Check Actions for later hosted results.

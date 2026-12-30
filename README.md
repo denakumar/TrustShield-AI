@@ -1,6 +1,6 @@
 # TrustShield AI · Think before you trust.
 
-## Run v0.4.0
+## Run v0.5.0
 Open index.html directly for message checks, text masking, pasted UPI links and the quiz.
 For image features download the source ZIP, extract, open a terminal in the folder with
 package.json and use Node.js 24 or newer.
@@ -21,7 +21,7 @@ come from the local server. Stop with Ctrl+C. No credentials or API keys require
 4. Open Scam Academy to practice responding to a refund request.
 
 ## Limitations
-Rule-based signals are uncalibrated. Two signals or a secret request raise high concern.
+Rule-based signals are uncalibrated. A secret request, two signals, or a strong experimental match outside ordinary contexts can raise high concern.
 False alarms and missed threats are possible. Limited Tamil, Hindi and Tanglish triggers.
 English OCR via Tesseract.js. jsQR decodes one QR. Only simple upi://pay links are supported.
 ID, claimed name and amount come from the link. Other payment conditions and signatures
@@ -41,23 +41,29 @@ local device voice. Ask family previews a fixed message without scan data. You c
 the recipient through system sharing or paste the draft yourself. No contact list is read.
 India financial fraud help uses [the national portal](https://cybercrime.gov.in/) and 1930.
 
-A small multinomial naive Bayes classifier learns from 24 fictional examples at startup.
-It uses unique word counts with add-one smoothing. Two contributing words and log odds
-above 0.85 add one signal. This experimental heuristic has no validated accuracy.
-The model cannot remove rule warnings. Never treat a low signal count as approval.
+At startup the app builds 1,024 synthetic examples from 128 clauses and eight
+context prefixes per language, balanced equally between classes. Inspect templates in
+index.html. A naive Bayes classifier uses distinct words, add-one smoothing, a
+stop list and a minimum of two supporting words with log odds over 1.65.
+Repeated contexts do not provide the diversity of independent real messages.
+Rules also distinguish warnings against sharing secrets from direct requests.
+No signal count establishes safety.
 
 ## Publishing
 Set Settings → Pages → Source to GitHub Actions. Run Offline scanner checks on main.
 After tests pass, build.js copies the scanner and local assets into an empty dist/
 directory. Only main deploys the static site. See the Actions job for the published URL.
 
-## v0.4.0 evaluation
-Read [the measured results](METRICS.md). Run `node evaluate.js` to reproduce them.
-The 120 fictional cases are separate from training by exact text, with 60 examples
-per class. Labels describe intended scenarios and can be ambiguous from text alone.
-The evaluation was written by the developer after seeing the rules. It is neither
-a blind external study nor calibrated to real message prevalence.
-Do not use these messages for training. Use a fresh holdout for future claims.
+## v0.5.0 evaluation
+Run `node evaluate.js` to reproduce [METRICS.md](METRICS.md).
+The [80 new cases](fresh.txt) compare both engines after the
+[detector freeze](https://github.com/denakumar/TrustShield-AI/commit/93699bcae608917c3223c080daf25ded65fd1673).
+High concern caught 32/40 scams versus 9/40 previously, both with 3/40 false alarms.
+Counting any warning caught 37/40 but flagged 13/40 ordinary messages.
+The 120 original examples are development data. The test checks normalized text
+overlap with training, training clauses and prior examples. All labels reflect
+fictional scenarios written by the same author. Some messages are ambiguous.
+Use a new holdout for future model changes.
 
 The responsive scanner includes separate text, screenshot and payment QR controls.
 Run `node smoke.js "path-to-chromium"` for basic local browser checks without npm.
