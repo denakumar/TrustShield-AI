@@ -18,9 +18,9 @@ const base='upi://pay?pa=demo%40fictional.invalid&pn=Test&cu=INR'
 const link=base+'&am=99.50'
 assert.equal(c.payment(link,'demo@fictional.invalid','99.5').warnings.length,0)
 assert.equal(c.payment(link,'other@fictional.invalid','9').warnings.length,2)
-assert.equal(c.payment(base).warnings.length,1)
+assert.equal(c.payment(base).warnings.length,0)
 for(const s of ['&pa=sub@bank','&AM=10','&pn=X','&am=1','&x=%xx','#test','&p%61=foo@bar'])assert.throws(()=>c.payment(link+s))
-for(const s of ['0','-1','NaN','1e6','1.234',''])assert.throws(()=>c.payment(base+'&am='+s))
+for(const s of ['0','-1','NaN','1e6','1.234','   '])assert.throws(()=>c.payment(base+'&am='+s))
 for(const s of ['https://example.invalid','upi://pay?pa=test','upi://pay?pa=x@y&cu=USD'])assert.throws(()=>c.payment(s))
 for(const s of ['CVV: 123','Name: Fictional Tester','DOB: 01/01/2000','१२३४५६७८९०','+91 (000) 000-0000',link])assert.ok(!c.analyze(s).masked.includes(s.split(' ').pop()))
 elements.upi.onclick();assert.equal(elements.level.textContent,'Payment warning')

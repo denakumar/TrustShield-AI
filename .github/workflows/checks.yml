@@ -11,6 +11,8 @@ jobs:
         with:
           node-version: 24
       - run: node test.js
+      - run: node cases.js
+      - run: node bugs.js
       - run: node verify-model.js
       - run: node evaluate.js > report.md && diff -u METRICS.md report.md
       - run: npm install --ignore-scripts --no-audit --no-fund

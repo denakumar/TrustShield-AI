@@ -1,7 +1,7 @@
 // Trusted JavaScript sources are read from this repository. SMS data is parsed as text only.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const read=path=>fs.readFileSync(path,'utf8').replaceAll('\r\n','\n')
-const before=read('baseline-v05.js'),after=read('index.html').split('<script id="engine">')[1].split('</script>')[0]
+const before=read('baseline-v05.js'),after=read('baseline-v06.js')
 function partition(raw){
  const groups=new Map()
  for(const line of raw.trimEnd().split(/\r?\n/)){

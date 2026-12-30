@@ -96,3 +96,14 @@ baseline-v05.js. Added verification of primary weights and normalized Windows li
 endings after the first comparison exposed a formatting mismatch.
 See EFFICIENCY.md for methodology, limitations and the additional false alarms.
 Browser coverage now distinguishes a promotional warning from an impersonation alert.
+
+## v0.7.0 · 30 December 2026
+
+Codex (GPT-6 based) added intent categories to the existing rules and trained weights.
+The first 32 fictional examples are developer-provided acceptance cases. A separate
+40-message exercise followed an initial classifier freeze. Additional bug fixes followed,
+so both sets are now regression tests. See VALIDATION.md. Ran 23 focused assertions
+against the archived v0.6.0 page before the fixes and verified the corrected page locally.
+Added Chromium scenarios for report visibility, language changes during OCR,
+quiz integrity, image failure, payment QR handling and detected message categories.
+Earlier results remain reproducible against baseline-v06.js.

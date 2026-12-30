@@ -2,7 +2,17 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
 
-## v0.6.0 · On-device screening
+## v0.7.0 · Message categories and payment checks
+
+Try a fictional message, select Analyze, and review the suspected pattern, risk level
+and reasons. Category names describe possible patterns. They cannot verify intent.
+Open-amount UPI codes show payment details. Enter ₹100, 1,000 or 1,00,000.50 to
+compare against a fixed amount. Always verify the recipient and final amount separately.
+Web QR codes are screened as text and never opened. A failed image read preserves the draft.
+
+[Regression results and limitations](VALIDATION.md) · [Browser checks](https://github.com/denakumar/TrustShield-AI/actions)
+
+## Earlier v0.6.0 · On-device screening
 
 [Performance and limitations](EFFICIENCY.md) · [Automated tests](https://github.com/denakumar/TrustShield-AI/actions)
 
@@ -10,7 +20,7 @@ The browser loads precomputed weights. A second model identifies potential Engli
 promotions without escalating them to high concern. A new number paired with a
 request for help triggers an impersonation warning. Always verify through a known channel.
 
-## Run v0.6.0
+## Run v0.7.0
 Open index.html directly for message checks, text masking, pasted UPI links and the quiz.
 For image features download the source ZIP, extract, open a terminal in the folder with
 package.json and use Node.js 24 or newer.
@@ -41,7 +51,7 @@ Images remain in the browser. No scan history. Review every draft manually. Patt
 personal data or remove too much. Copying may sync text through your system clipboard.
 
 ## Testing
-Run `node test.js` without packages. For the generated image tests use `npm install --ignore-scripts`,
+Run `node test.js`, `node cases.js` and `node bugs.js` without packages. For the generated image tests use `npm install --ignore-scripts`,
 `npx playwright install chromium`, then `npm run browser`. See EVIDENCE.md for status.
 
 ## v0.3.0 features

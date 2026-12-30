@@ -49,23 +49,24 @@ a{color:inherit;font-weight:bold}footer{margin-top:24px;color:#4e676a;font-size:
 :focus-visible,.upload:focus-within{outline:3px solid #db8210;outline-offset:3px}
 html:not([lang=en]) h1{line-height:1.5;letter-spacing:0;font-size:clamp(24px,3.6vw,44px)}
 @media(max-width:850px){main,.links{grid-template-columns:minmax(0,1fr)}.hero svg{display:none}header small{display:none}header{font-size:18px}body{padding:0 4% 28px}.hero{padding:22px 0}#intro{font-size:15px}.upload{font-size:13px;padding:10px 6px}}#limit{font-size:14px;color:#d4e3e4;border-top:1px solid #ffffff38;padding-top:15px;margin:20px 0 0}
+#panel{scroll-margin-top:12px}#category{border-left:3px solid #87dfbe;padding-left:12px;color:#d6f8ee}
 </style>
-<header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><select id="language" aria-label="Language"><option value="0">English</option><option value="1">தமிழ்</option><option value="2">हिन्दी</option></select><small>● On-device checks</small></header>
+<header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><select id="language" aria-label="Language"><option value="0">English</option><option value="1">தமிழ்</option><option value="2">हिन्दी</option></select><small id="localOnly">● On-device checks</small></header>
 <div class="hero"><div><h1 id="title">Think before <em>you trust.</em></h1>
 <p id="intro">Spot suspicious messages, compare UPI details and mask private information.</p>
 </div><svg viewBox="0 0 240 142" aria-hidden="true"><g fill="none" stroke="#badbcf"><ellipse cx="122" cy="74" rx="105" ry="44" transform="rotate(-20 122 74)"/><circle cx="122" cy="71" r="66" stroke-dasharray="3 6"/></g><rect x="47" y="30" width="132" height="82" rx="14" fill="white" stroke="#b4d6cb"/><path d="M66 52H148M66 69H120M66 86H98" stroke="#a6d7c7" stroke-width="8" stroke-linecap="round"/><path d="M157 43L198 58V78Q198 108 157 128Q116 108 116 78V58Z" fill="#00755b"/><path d="M139 82L152 94L177 69" stroke="#cbffe5" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><circle cx="27" cy="93" r="6" fill="#ffa763"/><circle cx="209" cy="31" r="5" fill="#00755b"/></svg></div><main><section><h2><label id="heading" for="msg">Message or UPI link</label></h2>
-<nav class="samples">Try a sample <button id="bank">Bank alert</button><button id="job">Job offer</button><button id="ta">Tanglish</button><button id="upi">UPI mismatch</button></nav>
+<nav class="samples"><span id="samples">Try a sample</span> <button id="bank">Bank alert</button><button id="job">Job offer</button><button id="ta">Tanglish</button><button id="upi">UPI mismatch</button></nav>
 <textarea id="msg" maxlength="6000" rows="5" spellcheck="false" autocomplete="off" placeholder="Paste a suspicious message here. Leave out real passwords, PINs and codes."></textarea>
-<div class="tools"><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="M3 19L13 11L21 18"/></svg>Screenshot · EN<input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20v1M21 14v1"/></svg>Payment QR<input type="file" id="qr" accept="image/png,image/jpeg,image/webp"></label></div>
-<details id="compare"><summary>Compare expected UPI details</summary><div class="tools"><label>Expected UPI ID<input id="recipient" autocomplete="off" placeholder="name@bank"></label><label>Expected ₹<input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label></div></details>
+<div class="tools"><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="M3 19L13 11L21 18"/></svg><span id="photoLabel">Screenshot · EN</span><input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20v1M21 14v1"/></svg><span id="qrLabel">Payment QR</span><input type="file" id="qr" accept="image/png,image/jpeg,image/webp"></label></div>
+<details id="compare"><summary id="compareTitle">Compare expected UPI details</summary><div class="tools"><label><span id="idLabel">Expected UPI ID</span><input id="recipient" autocomplete="off" placeholder="name@bank"></label><label><span id="amountLabel">Expected ₹</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label></div></details>
 <nav><button id="scan">Analyze →</button><button id="clear">Clear</button></nav></section>
-<aside id="panel" aria-live="polite"><strong id="report">SAFETY REPORT</strong><h2 id="level">Ready when you are</h2><ul id="signals"></ul><p id="advice">Choose a sample or enter a message. The scanner checks for pressure, requests for money and attempts to obtain secret codes.</p>
+<aside id="panel" aria-live="polite"><strong id="report">SAFETY REPORT</strong><h2 id="level">Ready when you are</h2><p id="category" lang="en" hidden></p><ul id="signals"></ul><p id="advice">Choose a sample or enter a message. The scanner checks for pressure, requests for money and attempts to obtain secret codes.</p>
 <nav><button id="voice">Read aloud</button><button id="family">Ask family</button></nav><p id="notice" role="status"></p>
 <div hidden id="note"><textarea id="summary" aria-label="Family message" rows="4" readonly></textarea><button id="share">Choose recipient</button></div>
-<div id="privacy" hidden><label for="masked">Masked draft · check for names, passwords and missed details</label><textarea id="masked" rows="4"></textarea><button id="copy">Copy draft</button></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
+<div id="privacy" hidden><label id="privateLabel" for="masked">Masked draft · check for names, passwords and missed details</label><textarea id="masked" rows="4"></textarea><button id="copy">Copy draft</button></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
 <div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><p id="urgent">Contact your bank immediately through its official channel. Call 1930 to report financial cyber fraud. Keep receipts and screenshots.</p><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
 <details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
-</div><footer>v0.6.0 · Local rules and experimental classifier · No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</footer>
+</div><footer>v0.7.0 · <span id="footerText">Local rules and experimental classifier · No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
 <script id="engine">
 
 function payment(raw,expected='',amount=''){
@@ -78,17 +79,24 @@ function payment(raw,expected='',amount=''){
    if(fields.has(k)||/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069\ufffd]/.test(value))throw Error('Ambiguous or damaged payment data. Do not proceed.')
    fields.set(k,value)
  }
- const id=fields.get('pa'),price=fields.get('am'),warnings=[]
+ if(/\s$/.test(raw)&&/[?&]am=\s+$/i.test(raw))throw Error('Invalid payment amount.')
+ const id=fields.get('pa'),price=fields.get('am')===''?undefined:fields.get('am'),warnings=[]
  const valid=n=>/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/.test(n)&&Number(n)>0
  if(!/^[\w.-]+@[a-z\d.-]+$/i.test(id||'')||fields.has('cu')&&fields.get('cu')!=='INR'||price!==undefined&&!valid(price))throw Error('Check the UPI ID, INR currency and amount.')
  if(expected.trim()&&id.toLowerCase()!==expected.trim().toLowerCase())warnings.push('Recipient differs from the expected UPI ID.')
- if(amount.trim()&&!valid(amount.trim()))throw Error('Expected amount must be positive, with at most two decimal places.')
- if(!price)warnings.push('The code leaves the amount open.')
- else if(amount.trim()&&Number(price)!==Number(amount))warnings.push('Amount differs from your expectation.')
+ const supplied=amount.trim()
+ const entered=supplied.replace(/^₹\s*/,'')
+ if(entered.includes(',')&&!/^(?:[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d?(?:,\d{2})+,\d{3})(?:\.\d{1,2})?$/.test(entered))throw Error('Invalid amount grouping.')
+ amount=entered.replace(/,/g,'')
+ if(supplied&&!valid(amount))throw Error('Expected amount must be positive, with at most two decimal places.')
+ if(price&&amount.trim()&&Number(price)!==Number(amount))warnings.push('Amount differs from your expectation.')
  return {id,price,name:fields.get('pn')||'Not supplied',warnings}
 }
 function maskMore(input){
  return input.replace(/[\u0660-\u0669\u0966-\u096f\u0be6-\u0bef]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)<0x966?0x660:c.charCodeAt(0)<0xbe6?0x966:0xbe6)))
+ .replace(/\b(?:my\s+)?(?:name|password|passcode|pin|cvv|otp|address|full name)\s+(?:is|was)\s+[^\n]+/gi,'[hidden]')
+ .replace(/\b(?:live|reside|located)\s+at\s+[^\n]+/gi,'[address]')
+ .replace(/\b(?:bit\.ly|tinyurl\.com|t\.co|shorturl\.at)\/\S+/gi,'[link]')
  .replace(/upi:\/\/\S+/gi,'[payment]')
  .replace(/\b(?:name|address|dob|date of birth|password|passcode|pin|cvv|otp|aadhaar|account number)\s*[:=][^\n]*/gi,m=>m.split(/[:=]/)[0]+' [hidden]')
  .replace(/(?:\+?\d[ .()-]*){7,}\d/g,'[number]')
@@ -122,6 +130,39 @@ function features(msg){
  const list=msg.toLowerCase().match(/[a-z]{2,}/g)||[]
  return new Set(list)
 }
+// Match combinations of intent cues. Never rewrite the displayed draft.
+function intent(input){
+ const raw=input.normalize('NFKC').toLowerCase()
+ const s=raw.replace(/[a-z0-9]+/g,w=>/[a-z]/.test(w)&&/[01345]/.test(w)&&/[a-z].*[a-z]/.test(w)?w.replace(/[01345]/g,n=>({0:'o',1:'i',3:'e',4:'a',5:'s'})[n]):w)
+ const has=r=>r.test(s)
+ const amount=has(/(?:₹|rs\.?|\$|inr)\s*[\do]|[\d,]+\s*(?:lakh|rupees)/)
+ const hit=(category,reason,strong=false)=>({category,reason,strong})
+ if(has(/digital arrest|arrest warrant|under arrest/)&&has(/cbi|police|officer|video call|narcotics|drugs|investigation/))return hit('Digital arrest scam','A supposed authority is using arrest threats to pressure you. End the call and verify independently.',true)
+ if(has(/\.apk\b|\bapk\b/) && has(/download|install|update|kyc|yono|bank/))return hit('Unsafe app request','An unsolicited app installation may compromise your device.',true)
+ if(has(/https?:\/\/[^\s]+/)&&has(/(?:kyc|bank|sbi|verify|account)[./_-]/)&&has(/login|update|verify|secure|kyc/))return hit('Phishing','This link combines identity or banking cues with a login or update. Do not enter credentials.',true)
+ if(has(/earn|daily|commission|paid/)&&has(/liking|like\b|rating|review/)&&has(/youtube|telegram|instagram|whatsapp|videos/))return hit('Job scam','A paid social-media task is being offered through an unverified channel.',true)
+ if(s!==raw&&has(/congratulat|selected|reward|claim|work from home|earn|winner|prize/))return hit('Obfuscated spam','Digits substitute for letters in an offer.')
+ if(has(/kyc|verification|சரிபார்ப்பு|சரிபார்/)&&has(/முடக்க|உடனடி|இடைநிறுத்த/))return hit('Tamil phishing','Account verification is paired with a restriction or update.')
+ if(has(/kyc|account/)&&has(/\b(?:aaj|karo|nahi|jayega|hoga|hai)\b|खाता|करें/)&&has(/block|बंद|रोक|disable|suspend/))return hit('Multilingual phishing','A verification request uses an account threat.',true)
+ if(has(/tax|revenue|irs|financial/)&&has(/refund|rebate/)&&has(/verify|confirm|details|bank/))return hit('Financial phishing','A tax refund is tied to financial details.',true)
+ if(has(/accidental|mistake|wrong (?:account|number)|by error/)&&has(/money|paid|sent|transfer/)&&has(/return|back|refund|repay/))return hit('Financial scam','Check your own statement before responding to a reversal request.',true)
+ if(!has(/never pay|no (?:fee|deposit)/)&&has(/resume|interview|shortlist|recruit|vacancy|job|hiring/)&&has(/fee|pay\b|deposit|advance/))return hit('Recruitment scam','Hiring is tied to an upfront charge.',true)
+ if(has(/invest|returns?|profit/)&&has(/guaranteed|risk.free|double|assured/) && (amount||has(/invest|profit|returns/)))return hit('Investment scam','An investment promises certain gains.',true)
+ if(!has(/no (?:fee|payment)|never pay/)&&has(/parcel|courier|package|delivery|shipment/)&&has(/pay\b|fee|charge|deposit/)&&has(/fail|reschedul|release|redeliver|held|customs|address/))return hit('Delivery scam','Delivery depends on another payment.',true)
+ if(!has(/avoid scams|scam awareness|will not be disconnected/)&&has(/electricity|water supply|power supply|utility|gas connection/)&&has(/disconnect|cut off|shut off|cut tonight|suspend/))return hit('Utility scam','A utility shutoff threat may be used to rush payment.')
+ if(has(/\bloan\b|credit offer/)&&has(/no (?:documents?|paperwork|credit check)|without (?:documents|verification)|advance fee|processing fee/))return hit('Loan scam','The credit offer skips normal checks or requests a fee.')
+ if(has(/cash\s?back|cash reward/)&&has(/claim|midnight|redeem|expire/))return hit('Cashback scam','An unsolicited cash reward requires action.')
+ if(has(/lottery|lucky draw|jackpot|sweepstakes/)&&has(/won|win|claim|congratulat/))return hit('Lottery scam','An unexpected draw claims you won.')
+ if(has(/selected|won|winner|chosen/)&&has(/free|gift|prize|iphone/)&&has(/claim|register|click|redeem|immediately/))return hit('Prize scam','Claiming an unexpected prize requires action.')
+ if(has(/earn|income|salary|paid/)&&has(/work(?:ing)? from home|remote work|daily|per day/)&&(amount||has(/no experience|vacanc/)))return hit('Job scam','The offer advertises easy earnings for remote or daily work.')
+ if(has(/part.time|opportunity|hiring|earn|commission/)&&has(/product reviews?|ratings?|reviewing|like videos|paid tasks/))return hit('Potential job scam','Unsolicited review work can lead to requests for deposits.')
+ if(has(/kyc|bank account/)&&has(/block|suspend|disable|frozen|freeze|expire|locked/) && has(/update|verify|kyc|confirm/))return hit('Phishing','An account threat pushes you to verify details.',true)
+ if(has(/account|whatsapp|instagram|mailbox|subscription/)&&has(/expire|closed|suspend|disable|locked/)&&has(/verify|confirm|login|sign in/))return hit('Account phishing','An account deadline pressures you to sign in.')
+ if((has(/verif|confirm/) && has(/service interruption|loss of service|avoid suspension|service disruption/))||(has(/billing|payment method|card details/) && has(/confirm|update|verify/) && has(/fail|declin|not be processed|unsuccessful/)))return hit('Potential phishing','Verification is tied to a service or billing problem.')
+ if(has(/\d+\s*%\s*(off|discount)|exclusive offer/)&&has(/hurry|exclusive|only|sale|selected|today/))return hit('Promotional spam','A discount is paired with sales pressure.')
+ if(has(/\bfree(?:[\s!]+free)+\b/)&&has(/recharge|mobile|offer|subscription|without pay/))return hit('Spam','Repeated giveaway language promotes an offer.')
+ return null
+}
 function analyze(raw){
  const text=raw.normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g,'')
  const tests=[
@@ -129,12 +170,13 @@ function analyze(raw){
  [/\b(?:pay|deposit|transfer|registration fee|processing fee|scan (?:a |the )?qr|panam anupu)\b|செலுத்த|भुगतान/i,'A payment request needs independent verification.'],
  [/guaranteed (?:return|profit)|lottery|prize|job offer|refund|work from home/i,'An offer or reward may be used as bait.'],
  [/https?:\/\/|www\.|bit\.ly\//i,'A link is present. Its destination has not been verified.']]
- const clauses=text.split(/[.!?;\n,।]|\b(?:but|however|instead)\b/i)
+ const detection=text.replace(/\b[o0][\s.-]*t[\s.-]*p\b/gi,'OTP').replace(/\bs[\s.]*h[\s.]*[a@][\s.]*r[\s.]*e\b/gi,'share')
+ const clauses=detection.split(/[.!?;\n,।]|\b(?:but|however|instead)\b/i)
  const safeAdvice=/\b(?:never|do not|don't|dont|no one should)\s+(?:ever\s+)?(?:share|send|tell|give|enter|reveal|forward|provide)|வேண்டாம்|பகிராத|சொல்லாத|அனுப்பாத|मत\s+(?:भेज|बता|दे)|न\s+(?:बत|भेज|दें)|नहीं\s+(?:बत|भेज)|\b(?:vendam|koodathu|kudathu|pannath\w*|sollath\w*)\b/i
  const asks=/\b(?:send|share|tell|give|reply|enter|forward|reveal|provide|confirm|sollu\w*|anup\w*)\b|சொல்|அனுப்ப|கூற|தெரிவி|बताओ|बता[एइ]|भेज|साझा करें|डालें/gi
  const secret=/\b(?:o[\s.-]*t[\s.-]*p|one.time (?:code|password)|upi pin|password|cvv|verification code|security code|six digits|pin)\b|ஓடிபி|கடவுச்சொ|ரகசிய எண்|ओटीपी|पासवर्ड|पिन/i
  const active=clauses.filter(s=>!safeAdvice.test(s)||(s.match(asks)||[]).length>1).join(' ')
- const request=clauses.some(s=>secret.test(s)&&(s.match(asks)||[]).length>(safeAdvice.test(s)?1:0))
+ const request=clauses.some(s=>secret.test(s.replace(/\bi(?: will|'ll)\s+send you (?:the |my )?wi[ -]?fi password\b/gi,''))&&(s.match(asks)||[]).length>(safeAdvice.test(s)?1:0))
  const inducement=/\b(?:remote access|gift cards?|guaranteed returns?|double (?:your )?money|safe account|share (?:your )?screen|upfront|advance fee|release fee|collect request|panam anup\w*|advance kudu|fees venum|kaasu anup\w*)\b|முன்பணம்|இரட்டிப்பு|பணம் அனுப்ப|பரிசு பெற|திரையை பகிர|பணம் மாற்ற|गिरफ्तार|दोगुना|पहले पैस|शुल्क जमा|फीस भेज|स्क्रीन शेयर|इनाम [पल]/i.test(active)
  const receipt=/\b(?:credited|processed|received|receipt|successful|confirmed|paid|completed|refunded)\b|செலுத்திய|பெறப்பட்டது|भुगतान सफल/i.test(text)&&!/\b(?:pay|click|send|enter|verify|immediately|urgent)\b|https?:|உடனே|तुरंत/i.test(text)
  const contextOnly=/\b(?:school|college|university|office|class|doctor|hospital|workplace|sports|railway|train|bus|ticket|road|available|letters|weather)\b|மருத்துவ|பள்ளி|डॉक्टर|विद्यालय/i.test(text)&&!request&&!/\b(?:pay|send|transfer|deposit|login|verify|install|claim|card|click|activate|fee|password|otp|scan)\b|भुगतान|पैसे|பணம்/i.test(text)
@@ -146,12 +188,50 @@ function analyze(raw){
  const impersonation=/(?:new|different|replacement|changed|pudhu|vera|புதிய|புது|नया|नए)\s*(?:phone|mobile|number|no\b|எண்|नंबर)|(?:lost|broke|broken|stolen).{0,16}phone/i.test(text)&&/(?:money|help|cover|rent|pay|send|bill|borrow|transfer|ticket|cash|emergency|kudu|kaasu|panam|உதவி|அனுப்பு|பணம்|அவசர|पैस|मदद|भेज)/i.test(text)
  if(impersonation)flags.push('New number and a request for help. Call the person on their original number.')
  if(!flags.length&&!receipt&&promotional(text))flags.push('Possible bulk promotion. This is a spam signal, not proof of fraud.')
+ const pattern=intent(text)
+ const routine=/^\s*(?:(?:please )?(?:send|share) (?:the |my )?(?:parcel |order )?tracking (?:code|number)|i(?: will|'ll) send you (?:the |my )?wi[ -]?fi password(?: later)?|(?:your )?interview (?:is )?scheduled for (?:the )?[\w -]{1,60} (?:job |role )?on (?:mon|tues|wednes|thurs|fri|satur|sun)day)[.! ]*$/i.test(text)
+ if(routine&&!pattern&&!request&&!impersonation&&!inducement&&!/\b(?:fee|pay|deposit|send money|verify|urgent|advance|otp|link)\b/i.test(text))flags.length=0
+ // Downgrade only a single generic cue, never an explicit request or link.
+ if(!pattern&&!request&&!impersonation&&flags.length===1&&!/https?:|www\.|upi:|@|\.example\b|pin\b|code\b|otp\b|password|qr\b|immediately|blocked|secret|new number|deposit|fee\b/i.test(text)){
+  if((flags[0].startsWith('Pressure')&&/\b(?:software|security patch|meeting|doctor|hospital|school|office|weather|train|road)\b/i.test(text))||
+     (flags[0].startsWith('A payment')&&/\b(?:lunch|dinner|coffee|groceries|shared meal)\b/i.test(text)&&!/\burgent\b/i.test(text)))flags.pop()
+ }
+ const high=request||impersonation||flags.length>=2||(!routine&&!receipt&&!contextOnly&&matches.length>=3)||Boolean(pattern?.strong)
+ if(pattern&&!flags.length)flags.push(pattern.reason)
+ const category=pattern?.category||(request?'Credential request':impersonation?'Possible impersonation':flags.length?'Other warning':'No warning signs')
  const masked=maskMore(text).replace(/\b(password|pin|otp)\s*[:=]\s*\S+/gi,'$1 [hidden]').replace(/(?:https?:\/\/|www\.)\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+/g,'[address]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[ID]').replace(/\d(?:[ -]?\d){3,}/g,'[number]')
- return {flags,masked,high:request||impersonation||flags.length>=2||(!receipt&&!contextOnly&&matches.length>=3)}
+ return {flags,masked,high,category,reason:pattern?.reason||''}
 }
 </script>
 <script>
 const words={
+ copied:['Copied','நகலெடுக்கப்பட்டது','कॉपी किया गया'],
+ manual:['Use your device’s Copy command','சாதனத்தின் நகலெடுக்கும் வசதியைப் பயன்படுத்தவும்','अपने डिवाइस पर कॉपी चुनें'],
+ pasted:['Copied. Paste into a trusted conversation.','நம்பகமான நபரின் உரையாடலில் ஒட்டவும்.','भरोसेमंद व्यक्ति की चैट में पेस्ट करें।'],
+ footerText:['Local rules and experimental classifier · No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.','இந்தச் சாதனத்தில் மட்டுமே ஆய்வு. பதிவேற்றம் அல்லது வரலாறு இல்லை. மோசடி மற்றும் தனிப்பட்ட விவரங்கள் விடுபடலாம்.','जाँच इसी डिवाइस पर होती है। इतिहास या अपलोड नहीं। कुछ धोखाधड़ी और निजी विवरण छूट सकते हैं।'],
+
+ samples:['Try a sample','மாதிரியை முயலுங்கள்','उदाहरण आज़माएँ'],
+ bank:['Bank alert','வங்கி அறிவிப்பு','बैंक सूचना'],job:['Job offer','வேலை வாய்ப்பு','नौकरी का प्रस्ताव'],ta:['Tanglish','தங்கிலீஷ்','तैंगलिश'],upi:['UPI mismatch','UPI வேறுபாடு','UPI में अंतर'],
+ qrLabel:['Payment QR','பணம் செலுத்தும் QR','भुगतान QR'],photoLabel:['Screenshot · EN','திரைப்பிடிப்பு · ஆங்கிலம்','स्क्रीनशॉट · अंग्रेज़ी'],
+ compareTitle:['Compare expected UPI details','எதிர்பார்த்த UPI விவரங்களை ஒப்பிடவும்','अपेक्षित UPI विवरण मिलाएँ'],
+ idLabel:['Expected UPI ID','எதிர்பார்த்த UPI அடையாளம்','अपेक्षित UPI आईडी'],amountLabel:['Expected ₹','எதிர்பார்த்த தொகை ₹','अपेक्षित राशि ₹'],
+ privateLabel:['Masked draft · check for names, passwords and missed details','மறைக்கப்பட்ட வரைவு · பெயர், கடவுச்சொல் போன்றவை உள்ளனவா எனப் பார்க்கவும்','छिपाए गए विवरण · नाम और पासवर्ड दोबारा जाँचें'],
+ enter:['Enter a message first.','முதலில் செய்தியை உள்ளிடவும்.','पहले संदेश डालें।'],
+ mismatch:['Amount differs from your expectation.','தொகை எதிர்பார்த்ததை விட வேறுபடுகிறது.','राशि आपकी अपेक्षा से अलग है।'],
+ wrongId:['Recipient differs from the expected UPI ID.','பெறுநரின் UPI அடையாளம் வேறுபடுகிறது.','प्राप्तकर्ता की UPI आईडी अलग है।'],
+ payName:['Claimed name','குறிப்பிட்ட பெயர்','दिया गया नाम'],payAmount:['Amount','தொகை','राशि'],absent:['Not supplied','கொடுக்கப்படவில்லை','नहीं दिया गया'],
+ openAmount:['Not specified · enter the amount in your payment app','குறிப்பிடவில்லை · பணம் செலுத்தும் செயலியில் தொகையை உள்ளிடவும்','तय नहीं है · भुगतान ऐप में राशि डालें'],
+ reviewPay:['Confirm the ID and amount independently. Scanning here never sends money.','அடையாளத்தையும் தொகையையும் சரிபார்க்கவும். இங்கே பணம் அனுப்பப்படாது.','आईडी और राशि जाँचें। यहाँ से पैसे नहीं भेजे जाते।'],
+ invalid:['Cannot verify link','இணைப்பைச் சரிபார்க்க முடியவில்லை','लिंक की जाँच नहीं हो सकी'],
+ verifyFields:['Check the link, UPI ID and amount.','இணைப்பு, UPI அடையாளம் மற்றும் தொகையைச் சரிபார்க்கவும்.','लिंक, UPI आईडी और राशि जाँचें।'],
+ readingQr:['Reading QR…','QR படிக்கப்படுகிறது…','QR पढ़ रहे हैं…'],readingPhoto:['Reading screenshot…','படம் படிக்கப்படுகிறது…','स्क्रीनशॉट पढ़ रहे हैं…'],
+ imageError:['Image unavailable','படத்தைப் படிக்க முடியவில்லை','चित्र नहीं पढ़ सके'],
+ processing:['Processing on this device. Review extracted text for errors.','இந்தச் சாதனத்தில் செயலாக்கப்படுகிறது. உரையைச் சரிபார்க்கவும்.','इसी डिवाइस पर जाँच जारी है। निकाला गया पाठ जाँचें।'],
+ retry:['Try a clearer image or paste the text.','தெளிவான படத்தைத் தேர்ந்தெடுக்கவும் அல்லது உரையை ஒட்டவும்.','साफ़ चित्र चुनें या पाठ चिपकाएँ।'],
+ original:['Check OCR text against the original.','உரையை அசலுடன் ஒப்பிடவும்.','पाठ को मूल चित्र से मिलाएँ।'],
+ identity:['UPI ID','UPI அடையாளம்','UPI आईडी'],localOnly:['● On-device checks','● சாதனத்திலேயே ஆய்வு','● डिवाइस पर जाँच'],
+ patternLabel:['Pattern','வகை','प्रकार'],
+
  limit:['Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.','மோசடிகள் கண்டறியப்படாமல் போகலாம். புதிய எண்ணிலிருந்து பணம் கேட்டால், ஏற்கெனவே தெரிந்த எண்ணில் அவரை அழைக்கவும்.','कुछ धोखाधड़ियाँ पकड़ में नहीं आतीं। कोई नए नंबर से पैसे माँगे तो उसके पहले से परिचित नंबर पर कॉल करें।'],
  scan:['Analyze →','ஆய்வு செய் →','जाँचें →'],clear:['Clear','அழி','साफ़ करें'],
  heading:['Message or UPI link','செய்தி அல்லது UPI இணைப்பு','संदेश या UPI लिंक'],
@@ -189,8 +269,40 @@ const reasons=[
 function translateReason(f){return lang?(reasons.find(r=>f.startsWith(r[0]))?.[lang]||f):f}
 
 const el=id=>document.getElementById(id), msg=el('msg')
+const localizedCategories={
+ 'Unsafe app request':['ஆபத்தான செயலி','संदिग्ध ऐप'],
+ 'Digital arrest scam':['டிஜிட்டல் கைது மோசடி','डिजिटल गिरफ्तारी धोखाधड़ी'],
+ 'Financial scam':['பண மோசடி','वित्तीय धोखाधड़ी'],
+ 'Scam':['மோசடி அறிகுறி','धोखाधड़ी के संकेत'],
+ 'Lottery scam':['லாட்டரி மோசடி','लॉटरी धोखाधड़ी'],
+ 'Job scam':['வேலை மோசடி','नौकरी का झाँसा'],
+ 'Potential job scam':['சந்தேகமான வேலை வாய்ப்பு','संदिग्ध नौकरी'],
+ 'Utility scam':['சேவை துண்டிப்பு மோசடி','सेवा काटने का झाँसा'],
+ 'Investment scam':['முதலீட்டு மோசடி','निवेश धोखाधड़ी'],
+ 'Delivery scam':['பார்சல் மோசடி','डिलीवरी धोखाधड़ी'],
+ 'Loan scam':['கடன் மோசடி','ऋण धोखाधड़ी'],
+ 'Cashback scam':['பணச் சலுகை மோசடி','कैशबैक धोखाधड़ी'],
+ 'Prize scam':['பரிசு மோசடி','पुरस्कार धोखाधड़ी'],
+ 'Recruitment scam':['வேலைவாய்ப்புக் கட்டண மோசடி','भर्ती धोखाधड़ी'],
+ 'Possible impersonation':['ஆள்மாறாட்ட சந்தேகம்','फ़र्ज़ी पहचान का संदेह'],
+ 'Credential request':['ரகசிய விவரம் கோரப்படுகிறது','गुप्त जानकारी की माँग'],
+ 'Other warning':['பிற எச்சரிக்கை','अन्य चेतावनी'],
+ 'Phishing':['தகவல் திருடும் முயற்சி','फ़िशिंग का संदेह'],
+ 'Spam':['தேவையற்ற செய்தி','स्पैम']
+}
+function categoryText(key){
+ if(!lang)return key
+ return (localizedCategories[key]||localizedCategories[/phishing/i.test(key)?'Phishing':/spam/i.test(key)?'Spam':'Scam'])[lang-1]
+}
+function reveal(){
+ if(globalThis.matchMedia?.('(max-width:850px)').matches){
+  document.activeElement?.blur()
+  el('panel').scrollIntoView({block:'start',behavior:'instant'})
+ }
+}
 function reset(){
- revision++
+ revision++;pendingScan=null
+ el('category').hidden=true;el('category').textContent=''
  el('panel').setAttribute('data-state','idle')
  globalThis.speechSynthesis?.cancel()
  el('note').hidden=true;el('summary').value='';el('notice').textContent=''
@@ -203,30 +315,36 @@ for(const [id,s] of Object.entries({bank:'Your bank account will be blocked with
  el(id).onclick=()=>{msg.value=s;el('recipient').value=el('amount').value='';reset();msg.focus()}
 el('scan').onclick=()=>{
  reset()
- if(!msg.value.trim()){el('advice').textContent='Enter a message first.';msg.focus();return}
+ if(!msg.value.trim()){el('advice').textContent=tr('enter');msg.focus();return}
  if(/^upi:/i.test(msg.value.trim()))return showPayment(msg.value)
- const {flags,high,masked}=analyze(msg.value)
+ const {flags,high,masked,category,reason}=analyze(msg.value)
+ if(flags.length){
+  el('category').textContent=tr('patternLabel')+' · '+categoryText(category)+(!lang&&reason&&!flags.includes(reason)?' — '+reason:'')
+  el('category').hidden=false
+ }
  el('panel').setAttribute('data-state',high?'high':flags.length?'check':'none')
  el('level').textContent=tr(high?'high':flags.length?'check':'none')
- for(const f of flags){const li=document.createElement('li');li.textContent=translateReason(f);el('signals').append(li)}
+ for(const f of flags){const li=document.createElement('li');li.textContent=lang&&f===reason?tr('protect'):translateReason(f);el('signals').append(li)}
  el('advice').textContent=tr(flags.length?'protect':'caution')
  el('privacy').hidden=false;el('masked').value=masked
+ reveal()
 }
-el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('masked').value);el('copy').textContent='Copied'}catch{el('masked').select();el('copy').textContent='Use your device’s Copy command'}}
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('masked').value);el('copy').textContent=tr('copied')}catch{el('masked').select();el('copy').textContent=tr('manual')}}
 
 
-let revision=0
+let revision=0,pendingScan=null
 function showPayment(value){
  reset()
  try{
   const p=payment(value,el('recipient').value||'',el('amount').value||'')
-  el('panel').setAttribute('data-state',p.warnings.length?'high':'check')
+  el('panel').setAttribute('data-state',p.warnings.length?'high':'idle')
   el('level').textContent=tr(p.warnings.length?'warning':'payment')
-  for(const line of ['UPI ID · '+p.id,'Claimed name · '+p.name,'Amount · '+(p.price?'₹'+p.price:'Open'),...p.warnings]){
+  for(const line of [tr('identity')+' · '+p.id,tr('payName')+' · '+(p.name==='Not supplied'?tr('absent'):p.name),tr('payAmount')+' · '+(p.price?'₹'+p.price:tr('openAmount')),...p.warnings.map(w=>tr(w.startsWith('Amount')?'mismatch':'wrongId'))]){
    const item=document.createElement('li');item.textContent=line;el('signals').append(item)
   }
-  el('advice').textContent=lang?tr('protect'):'Unverified payment request. Confirm the ID and amount independently. Scanning here never sends money.'
- }catch(e){el('level').textContent='Cannot verify link';el('advice').textContent=e.message}
+  el('advice').textContent=tr('reviewPay')
+ }catch(e){el('level').textContent=tr('invalid');el('advice').textContent=lang?tr('verifyFields'):e.message}
+ reveal()
 }
 const scripts={}
 function library(path){
@@ -263,56 +381,54 @@ async function readFile(input,qr){
  if(!file)return
  reset()
  const current=revision
- msg.value=''
  if(location.protocol==='file:'){el('advice').textContent='For images, run npm install and npm start in the project folder. Open http://127.0.0.1:4173.';return}
- el('level').textContent=qr?'Reading QR…':'Reading screenshot…'
- el('advice').textContent='Processing on this device. Review extracted text for errors.'
+ pendingScan=qr?'readingQr':'readingPhoto';el('level').textContent=tr(pendingScan)
+ el('advice').textContent=tr('processing')
  try{
   const result=await extract(file,qr)
   if(current!==revision)return
   if(!result||result.length>6000)throw Error('No usable text. Crop the image or paste text.')
   msg.value=result
-  if(qr){el('compare').open=true;showPayment(result)}
-  else{el('scan').onclick();el('advice').textContent+=' Check OCR text against the original.'}
+  if(qr){el('compare').open=/^upi:/i.test(result.trim());el('scan').onclick()}
+  else{el('scan').onclick();el('advice').textContent+=' '+tr('original')}
  }catch(e){
-  if(current===revision){el('level').textContent='Image unavailable';el('advice').textContent=e.message||'Check local installation or try another image.'}
+  if(current===revision){pendingScan=null;el('level').textContent=tr('imageError');el('advice').textContent=lang?tr('retry'):e.message||tr('retry');reveal()}
  }
 }
 for(const id of ['recipient','amount'])el(id).oninput=reset
 for(const id of ['photo','qr'])el(id).onchange=()=>readFile(el(id),id==='qr')
 el('upi').onclick=()=>{reset();el('compare').open=true;msg.value='upi://pay?pa=sample%40fictional.invalid&pn=Example&am=499&cu=INR';el('recipient').value='sample@fictional.invalid';el('amount').value='99';showPayment(msg.value)}
-el('masked').oninput=()=>el('copy').textContent='Copy draft'
+el('masked').oninput=()=>el('copy').textContent=tr('copy')
 
 const quiz=[
  [['A caller wants your PIN to issue a refund.','பணம் திருப்பித் தர PIN கேட்கிறார்கள்.','रिफंड के लिए PIN माँगा गया।'],['Give PIN','PIN கொடு','PIN दें'],['End call','அழைப்பை நிறுத்து','कॉल काटें'],1,['A refund does not require your PIN.','பணம் பெற PIN தேவையில்லை.','पैसे पाने के लिए PIN की जरूरत नहीं।']],
  [['A relative asks for money from a new number.','புதிய எண்ணிலிருந்து உறவினர் பணம் கேட்கிறார்.','रिश्तेदार नए नंबर से पैसे माँगते हैं।'],['Call known number','பழைய எண்ணில் அழை','पुराने नंबर पर कॉल करें'],['Pay now','உடனே அனுப்பு','अभी भेजें'],0,['Confirm identity independently.','அடையாளத்தைச் சரிபார்க்கவும்.','पहचान की अलग से पुष्टि करें।']],
  [['A recruiter demands a deposit before interview.','நேர்காணலுக்கு முன் பணம் கேட்கிறார்கள்.','इंटरव्यू से पहले पैसे माँगे गए।'],['Send deposit','பணம் அனுப்பு','पैसे भेजें'],['Verify employer','நிறுவனத்தைச் சரிபார்','कंपनी जाँचें'],1,['An upfront fee is a warning sign.','முன்பணம் கேட்பது எச்சரிக்கை.','पहले शुल्क माँगना खतरे का संकेत है।']]
 ]
-let round=0,score=0
+let round=0,score=0,choice=null
 function question(){
  const q=quiz[round]
  el('prompt').textContent=(round+1)+' / '+quiz.length+' · '+q[0][lang]
- el('answer').textContent=''
- el('next').hidden=true
+ el('answer').textContent=choice===null?'':(choice===q[3]?'✓ ':'✗ ')+q[4][lang]+' · '+score+'/'+(round+1)
+ el('next').hidden=choice===null
+ el('next').textContent=tr(round===quiz.length-1?'again':'next')
  ;['yes','no'].forEach((key,i)=>{
-  const b=el(key);b.disabled=false;b.textContent=q[i+1][lang]
+  const b=el(key);b.disabled=choice!==null;b.textContent=q[i+1][lang]
   b.onclick=()=>{
-   if(b.disabled)return
+   if(choice!==null)return
+   choice=i
    if(i===q[3])score++
-   el('yes').disabled=el('no').disabled=true
-   el('answer').textContent=(i===q[3]?'✓ ':'✗ ')+q[4][lang]+' · '+score+'/'+(round+1)
-   el('next').textContent=tr(round===quiz.length-1?'again':'next')
-   el('next').hidden=false
+   question()
   }
  })
 }
-el('next').onclick=()=>{round=(round+1)%quiz.length;if(!round)score=0;question()}
+el('next').onclick=()=>{if(choice===null)return;choice=null;round=(round+1)%quiz.length;if(!round)score=0;question()}
 el('family').onclick=()=>{el('note').hidden=false;el('summary').value=tr('preview')}
 el('share').onclick=async()=>{
  const text=tr('preview')
  try{
   if(navigator.share)await navigator.share({text})
-  else{await navigator.clipboard.writeText(text);el('notice').textContent='Copied. Paste into a trusted conversation.'}
+  else{await navigator.clipboard.writeText(text);el('notice').textContent=tr('pasted')}
  }catch(e){if(e.name!=='AbortError')el('summary').select()}
 }
 el('voice').onclick=()=>{
@@ -326,9 +442,11 @@ el('voice').onclick=()=>{
 el('language').onchange=()=>{
  lang=Number(el('language').value)
  document.documentElement.lang=['en','ta','hi'][lang]
- for(const key of ['limit','heading','title','intro','report','voice','family','share','help','urgent','academy','clear','scan'])el(key).textContent=tr(key)
+ for(const key of ['footerText','samples','qrLabel','photoLabel','amountLabel','idLabel','localOnly','privateLabel','compareTitle','bank','job','ta','upi','limit','heading','title','intro','report','voice','family','share','help','urgent','academy','clear','scan'])el(key).textContent=tr(key)
  msg.placeholder=tr('hint')
- reset();question()
+ question()
+ if(pendingScan){el('level').textContent=tr(pendingScan);el('advice').textContent=tr('processing');return}
+ reset()
  if(msg.value.trim())el('scan').onclick()
 }
 question()

@@ -5,3 +5,37 @@ PASS: model, language selection, safe family draft, voice fallback and quiz
 PASS: multilingual requests, negated advice and receipt context
 PASS: identity changes and separate promotional signal
 PASS: discarded stale OCR result
+{ hit: 11, tp: 22, fp: 2, neg: 10, correct: 8 }
+{ hit: 22, tp: 22, fp: 0, neg: 10, correct: 32 }
+Separate synthetic comparison
+{ hit: 11, tp: 20, fp: 4, neg: 20, correct: 16 }
+Mismatch 15 Spam No warning signs
+Mismatch 17 Potential phishing Other warning
+Mismatch 27 Legitimate Other warning
+Mismatch 29 Legitimate Other warning
+Mismatch 36 Legitimate Other warning
+Mismatch 40 Legitimate Other warning
+{ hit: 19, tp: 20, fp: 4, neg: 20, correct: 34 }
+PASS high risk 1
+PASS high risk 2
+PASS high risk 3
+PASS high risk 4
+PASS high risk 5
+PASS high risk 6
+PASS high risk 7
+PASS routine context 1
+PASS routine context 2
+PASS routine context 3
+PASS masked 1
+PASS masked 2
+PASS masked 3
+PASS open amount omitted
+PASS open amount &am=
+PASS amount ₹100
+PASS amount 1,000
+PASS amount ₹1,00,000.50
+PASS web QR routes directly to screening
+PASS preserve input
+PASS pending OCR language change
+PASS answer counted once
+PASS Hindi empty message
