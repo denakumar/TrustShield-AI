@@ -31,6 +31,7 @@ async function run(){
  ui.clear.onclick()
  let complete;c.extract=()=>new Promise(resolve=>complete=resolve)
  const pending=c.readFile(input(),false)
+ await new Promise(resolve=>setImmediate(resolve))
  language(1);complete({text:'Send OTP',confidence:92});await pending
  check(ui.msg.value==='Send OTP'&&ui.level.textContent==='அதிக ஆபத்து','pending OCR language change')
  ui.no.onclick();language(2);ui.no.onclick()
@@ -50,6 +51,19 @@ async function run(){
  check(ui.panel['data-state']==='high','uncertain OCR never downgrades risk')
  ui.clear.onclick()
  check(ui.msg.value===''&&ui.panel['data-state']==='idle','clear after OCR')
+ let activeWorkers=0,peakWorkers=0
+ c.extract=async()=>{
+  activeWorkers++
+  peakWorkers=Math.max(peakWorkers,activeWorkers)
+  await new Promise(resolve=>setImmediate(resolve))
+  activeWorkers--
+  return {text:'Send OTP',confidence:91}
+ }
+ const first=c.readFile(input(),false)
+ await new Promise(resolve=>setImmediate(resolve))
+ const second=c.readFile(input(),false)
+ await Promise.all([first,second])
+ check(peakWorkers===1&&activeWorkers===0,'OCR jobs never overlap')
  if(failed)process.exitCode=1
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

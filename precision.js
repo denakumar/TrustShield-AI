@@ -55,3 +55,4 @@ for(const text of ['sbi.co.in.invalid','kyc at bit[.]ly/demo','https://sbiã€‚coã
 assert.equal(analyze('A photography event at workshop.club').high,false)
 console.log('PASS: recurring terms, payment fields and domain boundaries')
 require('./release-test')
+require('./v11-test')

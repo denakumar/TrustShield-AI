@@ -1,5 +1,12 @@
 # TrustShield AI release history
 
+## 1.1.0 · Candidate
+
+- Check merchant QR fields and checksum before comparing the recipient and amount.
+- Skip common chat headers and flag paid reviews, predatory loan offers and smart meter threats.
+- Show reporting steps in both recovery views and offer installation when available.
+- Cache regional OCR packs on demand and serialize recognition to limit memory use.
+
 ## 1.0.0 · Candidate
 
 - Compare one-time payment expectations against recurring instructions and show a monthly debit warning.

@@ -1,4 +1,10 @@
-# TrustShield AI 1.0.0 release checks
+# TrustShield AI 1.1.0 release checks
+
+Run `npm run release` with Node 24 and Chromium. The suite covers synthetic merchant codes, malformed fields, forwarding headers, fraud and ordinary messages, mobile recovery steps, a simulated installation offer, and offline OCR before and after regional pack selection. Run `node v11-test.js` for the focused parser and message checks.
+
+Before a production rollout, test native installation and memory use on an entry-level Android device. Validate representative printed codes with consent. Synthetic codes exercise the 26.01 UPI layout only. No certification or recovery guarantee is implied.
+
+## Historical 1.0.0 release checks
 
 The candidate includes all stages from the 0.9 series. Merging it into main runs the Pages deployment workflow. Publishing is separate from these checks.
 

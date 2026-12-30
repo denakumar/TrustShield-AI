@@ -9,10 +9,13 @@ if(fresh){
  require('node:child_process').execFileSync(process.execPath,['build.js'],{env:{...process.env,TRUSTSHIELD_TEST_OUTPUT:dir}})
 }
 const files=new Set(fs.readdirSync(dir,{recursive:true}).map(s=>s.replaceAll('\\','/')))
-const requests=[]
+const requests=[],packs=[]
+let disconnected=false
 const server=http.createServer((req,res)=>{
- const name=req.url.slice(root.length)||'index.html'
  requests.push(req.method)
+ if(disconnected){res.writeHead(503);return res.end()}
+ const name=req.url.slice(root.length)||'index.html'
+ if(name.endsWith('.traineddata.gz'))packs.push(name)
  if(!req.url.startsWith(root)||!files.has(name)||req.method!=='GET'){res.writeHead(404);return res.end()}
  res.setHeader('Content-Type',name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('js')?'text/javascript':name.endsWith('json')?'application/manifest+json':name.endsWith('wasm')?'application/wasm':'application/octet-stream')
  fs.createReadStream(dir+'/'+name).pipe(res)
@@ -27,7 +30,32 @@ async function run(){
   const url='http://127.0.0.1:'+server.address().port+root
   await page.goto(url)
   await page.waitForSelector('#localOnly:has-text("Offline ready")')
-  await page.context().setOffline(true)
+  assert.deepEqual(packs,['eng.traineddata.gz'])
+  await page.selectOption('#language','1')
+  assert.equal(await page.inputValue('#imageLanguage'),'eng')
+  await page.selectOption('#language','0')
+  await page.evaluate(()=>{
+   window.prompts=0
+   const event=new Event('beforeinstallprompt',{cancelable:true})
+   event.prompt=()=>{window.prompts++}
+   event.userChoice=Promise.resolve({outcome:'dismissed'})
+   window.dispatchEvent(event)
+  })
+  await page.click('#installApp')
+  assert.equal(await page.evaluate(()=>window.prompts),1)
+  assert.ok(await page.isHidden('#installApp'))
+  disconnected=true;await page.context().setOffline(true)
+  await page.selectOption('#imageLanguage','tam+eng')
+  await page.waitForSelector('#packState:has-text("Connect once")')
+  disconnected=false;await page.context().setOffline(false)
+  await page.selectOption('#imageLanguage','eng')
+  for(const code of ['tam','hin']){
+   await page.selectOption('#imageLanguage',code+'+eng')
+   await page.waitForSelector('#packState:has-text("Language ready offline")')
+   assert.equal(packs.at(-1),code+'.traineddata.gz')
+  }
+  assert.equal(packs.length,3)
+  disconnected=true;await page.context().setOffline(true)
   await page.reload()
   await page.click('#bank');await page.click('#scan')
   assert.ok(await page.isVisible('#emergency'))
@@ -64,6 +92,11 @@ async function run(){
    }
    return true
   }))
+  const paper=await QR.toBuffer(require('./merchant-fixtures.json')[0],{width:480})
+  await page.setInputFiles('#qr',{name:'merchant.png',mimeType:'image/png',buffer:paper})
+  await page.waitForSelector('#signals li:has-text("₹49.50")')
+  assert.match(await page.textContent('#directive'),/Merchant QR/)
+  assert.ok(await page.evaluate(()=>document.querySelector('#compare').open))
   const image=await QR.toBuffer('upi://pay?pa=demo@fictional.invalid&am=6')
   await page.setInputFiles('#qr',{name:'fixture.png',mimeType:'image/png',buffer:image})
   await page.waitForSelector('#level:has-text("Payment details")')
@@ -78,7 +111,7 @@ async function run(){
   await page.waitForSelector('#level:has-text("High concern")',{timeout:90000})
   assert.match(await page.inputValue('#msg'),/OTP/i)
   await require('./regional-test')(page)
-  console.log('PASS: offline reload, private share, escaped input and offline QR and OCR')
+  console.log('PASS: install event, lazy regional models, offline BharatQR, reload, private share, escaped input and offline QR and OCR')
  }finally{await browser?.close();server.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

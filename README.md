@@ -1,8 +1,14 @@
 # TrustShield AI · Think before you trust.
 
-[Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
+[Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/)
 
-## v1.0.0 · Release candidate
+## v1.1.0 · Release candidate
+
+Paste a forwarded message or upload a merchant QR image. The scanner skips common chat timestamps and forwarding labels. Enter a sender separately if you want the sender check. New warnings cover paid review tasks, intrusive loan offers and threatening smart meter callbacks.
+
+For BharatQR, the scanner supports a subset of EMV merchant codes starting with `000201`. It reads a UPI ID in 26.01, INR currency 356 in tag 53 and an optional amount in tag 54. A valid checksum detects accidental changes but cannot establish who owns a code. Unsupported layouts require manual verification.
+
+If you already paid, open the recovery checklist for reporting, bank contact and receipt details. In supported browsers, the install button appears when the browser offers installation.
 
 [Release checks and limitations](RELEASE.md) · [Change history](CHANGELOG.md)
 
@@ -27,7 +33,7 @@ Run `node accessibility-test.js` to check six page states with axe, keyboard con
 
 ## v0.9.3 · Tamil and Hindi screenshots
 
-Select **Screenshot language** before picking an image. English, Tamil with English, and Hindi with English are available. The default follows the interface until you choose a language manually. An upload keeps its original recognition language even if the interface changes during processing. Change the selection and upload again to retry.
+Select **Screenshot language** before picking an image. English, Tamil with English, and Hindi with English are available. English is the default in every interface. Select a regional option while connected and wait for its download before working offline. An upload keeps its original recognition language even if the interface changes during processing. Change the selection and upload again to retry.
 
 Recognition stays on the device. If the best OCR pass scores below 70 or lacks a confidence score, a result with no other warnings asks you to review the text. Strong warnings remain in place. The threshold is a review aid. It does not establish accuracy. Compare names, amounts and links with the original screenshot. Edit mistakes and scan again.
 
@@ -59,7 +65,7 @@ Red, amber and teal reports include symbols and instructions in English, Tamil a
 
 ### Offline build
 
-Install development dependencies with npm install --ignore-scripts and run node build.js with an empty dist folder. Serve dist over HTTPS or localhost. Wait for the offline-ready indicator before disconnecting. The first load caches roughly 34 MiB including English, Tamil and Hindi OCR and optional model assets. Browser storage eviction can remove these files. The source server and directly opened HTML do not install the offline bundle.
+Install development dependencies with npm install --ignore-scripts and run node build.js with an empty dist folder. Serve dist over HTTPS or localhost. Wait for the offline-ready indicator before disconnecting. The initial cache includes English OCR. Tamil and Hindi packs are cached separately on selection and may need downloading again after an update. Browser storage eviction can remove these files. The source server and directly opened HTML do not install the offline bundle.
 
 On supported devices, install the packaged app and choose TrustShield from the share menu. The service worker handles text and URL shares up to 6,000 characters by POST. It returns an uncached page, without adding the text to the address. Only use sharing while the app is installed with its worker active. A browser without an active worker could submit the POST to the host. Paste manually for sensitive content. Image imports are local file selections. QR scanning tries up to six codes and lets you choose a result. Overlapping codes and severely distorted photos may need cropping.
 
@@ -112,7 +118,7 @@ come from the local server. Stop with Ctrl+C. No credentials or API keys require
 ## Limitations
 Rule-based signals are uncalibrated. A secret request, two signals, or a strong experimental match outside ordinary contexts can raise high concern.
 False alarms and missed threats are possible. Limited Tamil, Hindi and Tanglish triggers.
-Tesseract.js reads English, Tamil and Hindi. The QR scanner can show multiple choices. Only simple upi://pay links are supported.
+Tesseract.js reads English, Tamil and Hindi. The QR scanner can show multiple choices. Payment support includes simple upi://pay links and the merchant QR subset described above.
 ID, claimed name and amount come from the link. Other payment conditions and signatures
 are not checked. Matching fields cannot authenticate a recipient. Never rely on a scan alone.
 

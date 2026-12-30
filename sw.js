@@ -3,8 +3,9 @@ const prefix='trustshield:'+self.registration.scope+':'
 const cacheName=prefix+version
 const absolute=path=>new URL(path,self.registration.scope).href
 const files=new Set(assets.map(absolute))
+const optional=new Set(['tam','hin'].map(code=>absolute(code+'.traineddata.gz')))
 self.addEventListener('install',event=>{
- event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets.map(path=>new Request(absolute(path),{cache:'reload'})))))
+ event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets.filter(path=>!optional.has(absolute(path))).map(path=>new Request(absolute(path),{cache:'reload'})))))
 })
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{
@@ -29,5 +30,18 @@ self.addEventListener('fetch',event=>{
  }
  if(request.method!=='GET')return
  const url=request.url===absolute('./')?absolute('index.html'):request.url
+ if(optional.has(url)){
+  event.respondWith((async()=>{
+   const cache=await caches.open(cacheName)
+   const saved=await cache.match(url)
+   if(saved)return saved
+   const response=await fetch(request)
+   if(response.ok){
+    await cache.put(url,response.clone())
+   }
+   return response
+  })())
+  return
+ }
  if(files.has(url))event.respondWith(caches.open(cacheName).then(async cache=>(await cache.match(url))||fetch(request)))
 })

@@ -32,7 +32,12 @@ async function run(){
     assert.equal(await page.textContent('#selectedIssue'),await page.textContent('#'+key))
     const steps=await page.textContent('#steps')
     assert.ok(steps.length>40)
-    if(key==='paid')assert.match(steps,/1930/)
+    if(key==='paid'){
+     assert.match(steps,/1930/)
+     assert.match(steps,/UTR/)
+     assert.equal(await page.locator('#steps li').count(),3)
+     assert.equal(await page.locator('#urgent li').count(),3)
+    }
     if(language==='1')assert.match(steps,/[அ-ஹ]/)
     if(language==='2')assert.match(steps,/[अ-ह]/)
    }
@@ -80,6 +85,16 @@ async function run(){
   await page.selectOption('#language','0')
   await page.click('#clear')
   assert.ok(!(await page.isChecked('#once')))
+  const merchant=require('./merchant-fixtures.json')[0]
+  await page.fill('#msg','Forwarded many times\n[10:45 AM, 30/12/2026] +91 90000 00000: '+merchant)
+  await page.fill('#amount','99')
+  await page.click('#scan')
+  assert.match(await page.textContent('#signals'),/Amount differs/)
+  await page.fill('#msg',merchant.slice(0,-4)+'XXXX')
+  await page.click('#scan')
+  assert.match(await page.textContent('#advice'),/Cannot verify this merchant QR/)
+  assert.equal(await page.locator('#signals li').count(),0)
+  await page.click('#clear')
   await page.click('#upi')
   assert.equal(await page.textContent('#level'),'Payment warning')
   await page.fill('#amount','499')

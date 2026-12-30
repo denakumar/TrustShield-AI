@@ -31,11 +31,11 @@ async function delayed(){
  let finish
  c.extract=()=>new Promise(resolve=>finish=resolve)
  const pending=c.readFile({files:[{}]},false)
+ await new Promise(resolve=>setImmediate(resolve))
  elements.clear.onclick();finish('late result');await pending
  assert.equal(elements.msg.value,'')
  console.log('PASS: discarded stale OCR result')
 }
-delayed().catch(e=>{console.error(e);process.exitCode=1})
 
 assert.ok(c.analyze('double money crypto').flags.some(x=>x.startsWith('Model')))
 assert.equal(c.analyze('team lunch tomorrow').flags.length,0)
@@ -76,3 +76,4 @@ const promo=c.analyze('Free mobile ringtone text club weekly optout')
 assert.ok(promo.flags.some(s=>s.startsWith('Possible bulk')))
 assert.equal(promo.high,false)
 console.log('PASS: identity changes and separate promotional signal')
+delayed().catch(e=>{console.error(e);process.exitCode=1})
