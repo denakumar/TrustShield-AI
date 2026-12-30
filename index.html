@@ -19,7 +19,7 @@ button{font:600 14px system-ui;cursor:pointer;background:#e7f3ef;color:#035a51;b
 <textarea id="msg" maxlength="6000" rows="8" spellcheck="false" autocomplete="off" placeholder="Paste a suspicious message here. Leave out real passwords, PINs and codes."></textarea>
 <nav><button id="scan">Analyze message →</button><button id="clear">Clear</button></nav></section>
 <aside aria-live="polite"><strong>SAFETY REPORT</strong><h2 id="level">Ready when you are</h2><ul id="signals"></ul><p id="advice">Choose a sample or enter a message. The scanner checks for pressure, requests for money and attempts to obtain secret codes.</p>
-<div id="privacy" hidden><label for="masked">Masked draft · review before sharing</label><textarea id="masked" rows="4"></textarea><button id="copy">Copy draft</button></div></aside></main>
+<div id="privacy" hidden><label for="masked">Masked draft · check for names, passwords and missed details</label><textarea id="masked" rows="4"></textarea><button id="copy">Copy draft</button></div></aside></main>
 <details><summary>Scam Academy · Can you spot the trap?</summary><p>A caller offers a refund and asks you to scan a QR code and enter your UPI PIN. What do you do?</p><nav><button id="yes">Enter my PIN</button><button id="no">Stop and verify independently</button></nav><p id="answer" role="status"></p></details>
 <footer>Local rules only · No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</footer>
 <script id="engine">
@@ -34,7 +34,7 @@ function analyze(raw){
  const request=text.split(/[.!?;\n]/).some(s=>/otp|one.time password|upi pin|password|ஓடிபி|ओटीपी/i.test(s)&&
  /send|share|tell|give|reply|enter|sollu|anup|சொல்ல|அனுப்ப|बताओ|भेज/i.test(s.replace(/\b(?:never|do not|don't)\s+(?:share|send|tell|give|enter)\b/gi,'')))
  if(request) flags.unshift('Someone appears to be asking for a secret code or password.')
- const masked=text.replace(/(?:https?:\/\/|www\.)\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+/g,'[address]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[ID]').replace(/\d(?:[ -]?\d){3,}/g,'[number]')
+ const masked=text.replace(/\b(password|pin|otp)\s*[:=]\s*\S+/gi,'$1 [hidden]').replace(/(?:https?:\/\/|www\.)\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+/g,'[address]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[ID]').replace(/\d(?:[ -]?\d){3,}/g,'[number]')
  return {flags,masked,high:request||flags.length>=2}
 }
 </script>
