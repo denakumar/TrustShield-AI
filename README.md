@@ -2,6 +2,13 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
 
+## v0.8.0 · Context and payment checks
+
+Run Analyze, then Local intent check for an optional on-device ONNX comparison.
+It downloads the runtime and tiny model from this site. The model uses eight
+hand-authored concept features and three INT8 prototype vectors. The initial scan
+works without WASM. See [validation](CONTEXT.md).
+
 ## v0.7.0 · Message categories and payment checks
 
 Try a fictional message, select Analyze, and review the suspected pattern, risk level
@@ -20,7 +27,7 @@ The browser loads precomputed weights. A second model identifies potential Engli
 promotions without escalating them to high concern. A new number paired with a
 request for help triggers an impersonation warning. Always verify through a known channel.
 
-## Run v0.7.0
+## Run v0.8.0
 Open index.html directly for message checks, text masking, pasted UPI links and the quiz.
 For image features download the source ZIP, extract, open a terminal in the folder with
 package.json and use Node.js 24 or newer.

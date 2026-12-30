@@ -107,3 +107,7 @@ against the archived v0.6.0 page before the fixes and verified the corrected pag
 Added Chromium scenarios for report visibility, language changes during OCR,
 quiz integrity, image failure, payment QR handling and detected message categories.
 Earlier results remain reproducible against baseline-v06.js.
+
+## v0.8.0
+
+Codex added context guards, payment checks, a small ONNX intent scorer and image preprocessing. See CONTEXT.md for limitations and precision.js for regression checks.

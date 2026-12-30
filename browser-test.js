@@ -67,6 +67,12 @@ async function run(){
    }
   }
   await page.click('#clear')
+  await page.fill('#msg','Kindly remit the advance')
+  await page.click('#scan')
+  await page.click('#semantic')
+  await page.waitForFunction(()=>/ONNX|unavailable/.test(document.querySelector('#meaning').textContent))
+  assert.match(await page.textContent('#meaning'),/Local ONNX .*Advance payment/)
+  await page.click('#clear')
   const file=buffer=>({name:'sample.png',mimeType:'image/png',buffer})
   await page.setInputFiles('#qr',file(await QR.toBuffer('upi://pay?pa=demo@fictional.invalid&am=55&cu=INR')))
   await page.waitForSelector('#signals li:has-text("demo@fictional.invalid")')

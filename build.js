@@ -10,7 +10,8 @@ for(const [route,source] of Object.entries(assets)){
  fs.mkdirSync(path.dirname(target),{recursive:true})
  fs.copyFileSync(path.join(__dirname,source),target)
 }
-for(const name of ['jsqr','tesseract.js','tesseract.js-core','@tesseract.js-data/eng']){
+fs.writeFileSync(path.join(root,'intent.onnx'),require('./make-intent'))
+for(const name of ['onnxruntime-web','jsqr','tesseract.js','tesseract.js-core','@tesseract.js-data/eng']){
  const dir=path.join(__dirname,'node_modules',name)
  for(const file of fs.readdirSync(dir).filter(s=>/^licen[cs]e|^notice/i.test(s))){
   fs.copyFileSync(path.join(dir,file),path.join(root,name.replace('/','-')+'-'+file+'.txt'))
