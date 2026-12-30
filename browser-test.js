@@ -1,6 +1,7 @@
 const {chromium}=require('playwright')
 const QR=require('qrcode'),server=require('./server'),assert=require('node:assert/strict')
 async function run(){
+ require('node:child_process').execFileSync(process.execPath,['image-test.js'],{stdio:'inherit'})
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
  let browser
  try{
@@ -88,6 +89,21 @@ async function run(){
   assert.match(await page.textContent('#meaning'),/Additional warning .*Advance payment/)
   await page.click('#clear')
   const file=buffer=>({name:'sample.png',mimeType:'image/png',buffer})
+  const {width,height,tilt}=require('./image-test')
+  const tilted=await page.evaluate(({width,height,source})=>{
+   const raw=Uint8ClampedArray.from(atob(source),c=>c.charCodeAt(0))
+   const small=document.createElement('canvas')
+   small.width=width;small.height=height
+   small.getContext('2d').putImageData(new ImageData(raw,width,height),0,0)
+   const large=document.createElement('canvas')
+   large.width=width*5;large.height=height*5
+   large.getContext('2d').drawImage(small,0,0,large.width,large.height)
+   return large.toDataURL().split(',')[1]
+  },{width,height,source:Buffer.from(tilt(.4)).toString('base64')})
+  await page.setInputFiles('#qr',file(Buffer.from(tilted,'base64')))
+  await page.waitForSelector('#signals li:has-text("sample@fictional.invalid")')
+  assert.equal(await page.textContent('#level'),'Payment details')
+  await page.click('#clear')
   const sources=await Promise.all(['upi://pay?pa=test@fictional.invalid','https://example.invalid'].map(s=>QR.toDataURL(s,{width:240})))
   const pair=await page.evaluate(async urls=>{
    const canvas=document.createElement('canvas');canvas.width=600;canvas.height=320

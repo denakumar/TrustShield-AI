@@ -2,6 +2,14 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
 
+## v0.9.1 · Angled QR photos and mobile image processing
+
+If normal and thresholded QR reads both fail, the worker estimates four corners from dark pixels and corrects perspective. This fallback works best with one isolated code against a light background. Crop out other text or dark borders if it fails. Review the recipient and amount independently.
+
+The app now limits working canvases to 2.4 megapixels for QR and 4 megapixels for OCR, with a 4,096 pixel maximum edge. Decoding the original photo still uses memory. Small codes in large scenes may need cropping. Clear and new scans stop the active pixel worker, and outdated OCR results are discarded.
+
+Run `node image-test.js` with development dependencies installed for a synthetic trapezoid test with ten tilt ratios and two blank controls. The browser suite also uploads an 8.64 megapixel version of one fixture. These tests use one fictional payment payload and do not measure camera accuracy or phone performance.
+
 ## v0.9.0 · Mobile safety reports
 
 Paste text or import a screenshot or QR. Add a sender only if you know the actual sender ID. The optional sender check combines account instructions with a personal-looking number. It cannot authenticate anyone. The scanner also checks traffic-fine app requests, SIM forwarding, trading groups, blackmail, selected lookalike domains and UPI references, links and recurring terms. These checks are heuristics. Always verify the recipient and payment type yourself.

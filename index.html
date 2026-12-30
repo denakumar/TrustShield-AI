@@ -103,7 +103,7 @@ summary{padding:11px 0}
 <div id="privacy" hidden><button id="semantic">Check for other warning signs</button><p id="meaning" role="status"></p><details id="previewDraft"><summary id="draft">Preview before sharing</summary><label id="privateLabel" for="masked">Some details are hidden. Check for names, codes and links before sharing.</label><textarea id="masked" spellcheck="false" readonly rows="4"></textarea><button id="copy">Copy draft</button></details></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
 <div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><p id="urgent">Contact your bank immediately through its official channel. Call 1930 to report financial cyber fraud. Keep receipts and screenshots.</p><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
 <details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
-</div><footer>v0.9.0 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
+</div><footer>v0.9.1 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
 <script id="engine">
 
 function payment(raw,expected='',amount=''){
@@ -548,7 +548,9 @@ function progress(active){
  el('feedback').textContent=active?tr('processing'):''
  el('panel').setAttribute('aria-busy',String(active))
 }
+let cancelPixels=null
 function reset(){
+ cancelPixels?.()
  el('choices').replaceChildren()
  el('choices').hidden=true
  progress(false)
@@ -649,6 +651,43 @@ function library(path){
  })
  return scripts[path]
 }
+// Last resort for a single skewed QR on a light background. Estimate its four
+// extreme ink points, then project a square grid back onto the original photo.
+function rectifyQR(binary,width,height){
+ const extrema=[Infinity,Infinity,Infinity,Infinity],corners=[]
+ for(let y=0;y<height;y++){
+  for(let x=0;x<width;x++){
+   if(binary[(y*width+x)*4]!==0)continue
+   const sum=x+y,diff=x-y
+   if(sum<extrema[0]){extrema[0]=sum;corners[0]=[x,y]}
+   if(-diff<extrema[1]){extrema[1]=-diff;corners[1]=[x,y]}
+   if(-sum<extrema[2]){extrema[2]=-sum;corners[2]=[x,y]}
+   if(diff<extrema[3]){extrema[3]=diff;corners[3]=[x,y]}
+  }
+ }
+ if(corners.length!==4)return null
+ const [[ax,ay],[bx,by],[cx,cy],[dx,dy]]=corners
+ const ex=bx-cx,ey=by-cy,fx=dx-cx,fy=dy-cy
+ const det=ex*fy-ey*fx
+ if(Math.abs(det)<400)return null
+ const sx=ax-bx+cx-dx,sy=ay-by+cy-dy
+ const g=(sx*fy-sy*fx)/det,h=(ex*sy-ey*sx)/det
+ if(Math.min(1+g,1+h,1+g+h)<0.1)return null
+ const size=512,pad=40,stride=size+2*pad
+ const out=new Uint8ClampedArray(stride*stride*4).fill(255)
+ for(let j=0;j<size;j++){
+  const v=j/(size-1)
+  for(let i=0;i<size;i++){
+   const u=i/(size-1),w=1+g*u+h*v
+   const x=Math.round((ax+u*(bx*(1+g)-ax)+v*(dx*(1+h)-ax))/w)
+   const y=Math.round((ay+u*(by*(1+g)-ay)+v*(dy*(1+h)-ay))/w)
+   const k=((j+pad)*stride+i+pad)*4
+   out[k]=out[k+1]=out[k+2]=binary[(y*width+x)*4]
+  }
+ }
+ return jsQR(out,stride,stride)
+}
+
 // Run expensive pixel passes in a short-lived worker. Only same-origin jsQR is imported.
 function processImage({data:{pixels,width,height,libraryURL}}){
  if(!libraryURL){otsu(pixels);return postMessage(pixels,[pixels.buffer])}
@@ -657,7 +696,13 @@ function processImage({data:{pixels,width,height,libraryURL}}){
  // Mask each decoded quadrilateral's bounds and look for adjacent codes.
  for(let i=0;i<6;i++){
   const code=jsQR(pixels,width,height)||jsQR(otsu(pixels),width,height)
-  if(!code)break
+  if(!code){
+   if(!found.length){
+    const corrected=rectifyQR(pixels,width,height)
+    if(corrected?.data)found.push(corrected.data)
+   }
+   break
+  }
   if(code.data&&!found.includes(code.data))found.push(code.data)
   const corners=Object.entries(code.location).filter(([k])=>k.endsWith('Corner')).map(([,p])=>p)
   const bounds=(key,max)=>[Math.max(0,Math.floor(Math.min(...corners.map(p=>p[key])))),Math.min(max,Math.ceil(Math.max(...corners.map(p=>p[key]))))]
@@ -667,11 +712,14 @@ function processImage({data:{pixels,width,height,libraryURL}}){
  postMessage(found)
 }
 function pixelsInWorker({data:pixels,width,height},qr){
- const url=URL.createObjectURL(new Blob([otsu.toString(),'\nself.onmessage=',processImage.toString()],{type:'text/javascript'}))
+ const url=URL.createObjectURL(new Blob([rectifyQR.toString(),'\n',otsu.toString(),'\nself.onmessage=',processImage.toString()],{type:'text/javascript'}))
  return new Promise((resolve,reject)=>{
   const worker=new Worker(url)
-  const timer=setTimeout(()=>end(null),45000)
+  const cancel=()=>end(null)
+  cancelPixels=cancel
+  const timer=setTimeout(cancel,45000)
   function end(value){
+   if(cancelPixels===cancel)cancelPixels=null
    clearTimeout(timer)
    worker.terminate()
    if(value)resolve(value)
@@ -682,14 +730,20 @@ function pixelsInWorker({data:pixels,width,height},qr){
   worker.postMessage({pixels,width,height,libraryURL:qr?new URL('qr.js',location.href).href:null},[pixels.buffer])
  }).finally(()=>URL.revokeObjectURL(url))
 }
-async function extract(file,qr){
+async function extract(file,qr,ticket){
+ const stale=()=>ticket!==revision
  if(file.size>8000000||!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error('Choose a PNG, JPEG or WebP under 8 MB.')
  const bitmap=await createImageBitmap(file)
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
  try{
+  if(stale())return
   if(bitmap.width*bitmap.height>16000000)throw Error('Crop the image to under 16 megapixels.')
-  canvas.width=bitmap.width;canvas.height=bitmap.height
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0)
+  // Bound both the RGBA buffer and the extra working copies used by OCR/jsQR.
+  const limit=qr?2400000:4000000
+  const scale=Math.min(1,Math.sqrt(limit/(bitmap.width*bitmap.height)),4096/Math.max(bitmap.width,bitmap.height))
+  canvas.width=Math.max(1,Math.floor(bitmap.width*scale))
+  canvas.height=Math.max(1,Math.floor(bitmap.height*scale))
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height)
  }finally{bitmap.close()}
  if(qr){
   const codes=await pixelsInWorker(ctx.getImageData(0,0,canvas.width,canvas.height),true)
@@ -697,15 +751,19 @@ async function extract(file,qr){
   return codes
  }
  await library('/ocr.js')
+ if(stale())return
  const base=new URL('.',location.href).href.slice(0,-1)
  const worker=await Tesseract.createWorker('eng',1,{workerPath:base+'/worker.js',corePath:base+'/core',langPath:base,workerBlobURL:false,cacheMethod:'none'})
  try{
+  if(stale())return
   const first=(await worker.recognize(canvas,{rotateAuto:true})).data
+  if(stale())return
   if(first.text.trim()&&first.confidence>=70)return first.text.trim()
   const pixels=ctx.getImageData(0,0,canvas.width,canvas.height)
   const binary=await pixelsInWorker(pixels,false)
   ctx.putImageData(new ImageData(binary,canvas.width,canvas.height),0,0)
-  const second=(await worker.recognize(canvas)).data
+  if(stale())return
+  const second=(await worker.recognize(canvas,{rotateAuto:true})).data
   return (second.text.trim()&&(!first.text.trim()||second.confidence>first.confidence)?second:first).text.trim()
  }
  finally{await worker.terminate()}
@@ -719,7 +777,7 @@ async function readFile(input,qr){
  progress(true);pendingScan=qr?'readingQr':'readingPhoto';el('level').textContent=tr(pendingScan)
  el('advice').textContent=tr('processing')
  try{
-  let result=await extract(file,qr)
+  let result=await extract(file,qr,current)
   if(current!==revision)return
   if(qr&&Array.isArray(result)){
    if(result.length>1){
