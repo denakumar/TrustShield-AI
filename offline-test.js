@@ -2,14 +2,20 @@
 const http=require('node:http'),fs=require('node:fs'),assert=require('node:assert/strict')
 const {chromium}=require('playwright'),QR=require('qrcode')
 const root='/TrustShield-AI/'
-const files=new Set(fs.readdirSync('dist',{recursive:true}).map(s=>s.replaceAll('\\','/')))
+const fresh=process.argv.includes('--fresh')
+const dir=fresh?fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'trustshield-')):'dist'
+if(fresh){
+ process.on('exit',()=>fs.rmSync(dir,{recursive:true,force:true}))
+ require('node:child_process').execFileSync(process.execPath,['build.js'],{env:{...process.env,TRUSTSHIELD_TEST_OUTPUT:dir}})
+}
+const files=new Set(fs.readdirSync(dir,{recursive:true}).map(s=>s.replaceAll('\\','/')))
 const requests=[]
 const server=http.createServer((req,res)=>{
  const name=req.url.slice(root.length)||'index.html'
  requests.push(req.method)
  if(!req.url.startsWith(root)||!files.has(name)||req.method!=='GET'){res.writeHead(404);return res.end()}
  res.setHeader('Content-Type',name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('js')?'text/javascript':name.endsWith('json')?'application/manifest+json':name.endsWith('wasm')?'application/wasm':'application/octet-stream')
- fs.createReadStream('dist/'+name).pipe(res)
+ fs.createReadStream(dir+'/'+name).pipe(res)
 })
 async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
@@ -44,6 +50,20 @@ async function run(){
   assert.equal(await page.evaluate(()=>window.injected),undefined)
   assert.ok(await page.isVisible('#emergency'))
   assert.ok(!requests.includes('POST'))
+  await page.click('#clear')
+  assert.ok(await page.evaluate(async()=>{
+   const box=document.querySelector('#msg')
+   if(box.value||box.defaultValue||document.body.textContent.includes('window.injected'))return false
+   if(localStorage.length||sessionStorage.length)return false
+   for(const name of await caches.keys()){
+    const cache=await caches.open(name)
+    for(const req of await cache.keys()){
+     if(req.method!=='GET'||new URL(req.url).search||req.url.endsWith('/share'))return false
+     if(req.url.endsWith('index.html')&&(await (await cache.match(req)).text()).includes('window.injected'))return false
+    }
+   }
+   return true
+  }))
   const image=await QR.toBuffer('upi://pay?pa=demo@fictional.invalid&am=6')
   await page.setInputFiles('#qr',{name:'fixture.png',mimeType:'image/png',buffer:image})
   await page.waitForSelector('#level:has-text("Payment details")')

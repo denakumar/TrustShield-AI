@@ -20,4 +20,4 @@ for(let round=0;round<25;round++){
  }
 }
 console.log('Node '+process.version+' '+process.platform+' '+process.arch+' · median of 21 alternating trials · '+inputs.length+' messages')
-stats.forEach((s,i)=>console.log('v0.'+(5+i)+' '+median(s.init).toFixed(3)+' ms init, '+median(s.scan).toFixed(3)+' ms per warm batch'))
+stats.forEach((s,i)=>console.log((i?'v'+require('./package.json').version:'v0.5')+' '+median(s.init).toFixed(3)+' ms init, '+median(s.scan).toFixed(3)+' ms per warm batch'))

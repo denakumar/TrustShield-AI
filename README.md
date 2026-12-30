@@ -2,6 +2,23 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
 
+## v1.0.0 · Release candidate
+
+[Release checks and limitations](RELEASE.md) · [Change history](CHANGELOG.md)
+
+Choose **I expect a one-time payment** when comparing UPI details. The report calls out conflicting recurring terms and monthly debits. Review the recipient and limits in your payment app. TrustShield cannot authenticate a sender, approve a payment, block a transfer or certify that an image is accurate.
+
+For a clean release check use Node.js 24 with Chromium installed.
+
+```sh
+npm ci --ignore-scripts
+npx playwright install chromium
+npm run release
+npm audit
+node build.js
+```
+
+The final packaging step requires an empty or absent dist directory. The browser suite builds its own temporary offline copy. To use an existing Chromium executable set CHROMIUM to its path. The GitHub workflow uses TRUSTSHIELD_BROWSER=chrome.
 ## v0.9.4 · Accessible audio
 
 Read aloud plays numbered safety steps using a voice marked local by the browser. Slower speech changes the reading rate. Stop reading, Clear, editing a message or changing the language stops playback. If Tamil or Hindi speech is unavailable, a separate button offers an approximate Tanglish or Hinglish summary using a local English voice. Full instructions remain visible in the selected language. Names, payment fields and message text are never used to construct speech.

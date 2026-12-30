@@ -1,0 +1,29 @@
+# TrustShield AI release history
+
+## 1.0.0 · Candidate
+
+- Compare one-time payment expectations against recurring instructions and show a monthly debit warning.
+- Improve checks for disguised bank addresses, sensitive card requests, private voucher requests and QR instructions in English and Hindi.
+- Correct a Tamil password negation error. Keep warnings for links in routine notifications without treating every deadline as high concern.
+- Clear the original shared text from the editor's default content. Expand masking for bare links and labelled Tamil and Hindi secrets.
+- Add a dependency lockfile and run accessibility and packaged offline tests in the browser suite.
+
+## 0.9.4
+
+Add numbered reading steps, local-only speech selection, a slower rate, a stop control and optional phonetic summaries.
+
+## 0.9.3
+
+Bundle Tamil and Hindi screenshot recognition with English and flag uncertain reads for manual review.
+
+## 0.9.2
+
+Add recovery guidance, redacted highlights, large text and 2,000 formatting regression checks.
+
+## 0.9.1
+
+Correct isolated angled QR photos and bound mobile image processing buffers.
+
+## 0.9.0
+
+Introduce mobile risk reports, optional sender checks, five fraud categories, link checks, payment review, multiple QR selection, installable offline scanning and text sharing.

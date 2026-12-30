@@ -1,11 +1,12 @@
 {
   "name": "trustshield-ai",
-  "version": "0.9.4",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "test": "node test.js",
-    "browser": "node browser-test.js"
+    "test": "node test.js && node cases.js && node bugs.js && node precision.js && node verify-model.js",
+    "browser": "node browser-test.js && node accessibility-test.js && node offline-test.js --fresh",
+    "release": "npm test && npm run browser && node benchmark.js"
   },
   "dependencies": {
     "@tesseract.js-data/eng": "1.0.0",
