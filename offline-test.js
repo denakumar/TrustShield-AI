@@ -17,15 +17,16 @@ const server=http.createServer((req,res)=>{
  const name=req.url.slice(root.length)||'index.html'
  if(name.endsWith('.traineddata.gz'))packs.push(name)
  if(!req.url.startsWith(root)||!files.has(name)||req.method!=='GET'){res.writeHead(404);return res.end()}
- res.setHeader('Content-Type',name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('js')?'text/javascript':name.endsWith('json')?'application/manifest+json':name.endsWith('wasm')?'application/wasm':'application/octet-stream')
+ res.setHeader('Content-Type',name.endsWith('.png')?'image/png':name.endsWith('.svg')?'image/svg+xml':name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('js')?'text/javascript':name.endsWith('json')?'application/manifest+json':name.endsWith('wasm')?'application/wasm':'application/octet-stream')
  fs.createReadStream(dir+'/'+name).pipe(res)
 })
 async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
  let browser
  try{
-  browser=await chromium.launch(process.env.TRUSTSHIELD_BROWSER==='chrome'?{channel:'chrome'}:process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{})
-  const page=await browser.newPage({viewport:{width:360,height:780}})
+  // An empty profile directory gives each run a temporary, non-incognito context.
+  browser=await chromium.launchPersistentContext('',{viewport:{width:360,height:780},...(process.env.TRUSTSHIELD_BROWSER==='chrome'?{channel:'chrome'}:process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{})})
+  const page=browser.pages()[0]||await browser.newPage()
   await page.addInitScript(()=>{
    Object.defineProperty(navigator,'deviceMemory',{value:2})
    const decode=window.createImageBitmap.bind(window)
