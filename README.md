@@ -1,5 +1,7 @@
 # TrustShield AI · Think before you trust.
 
+[Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
+
 ## Run v0.5.0
 Open index.html directly for message checks, text masking, pasted UPI links and the quiz.
 For image features download the source ZIP, extract, open a terminal in the folder with
@@ -50,7 +52,7 @@ Rules also distinguish warnings against sharing secrets from direct requests.
 No signal count establishes safety.
 
 ## Publishing
-Set Settings → Pages → Source to GitHub Actions. Run Offline scanner checks on main.
+GitHub Pages uses GitHub Actions. Push to main or run Offline scanner checks manually.
 After tests pass, build.js copies the scanner and local assets into an empty dist/
 directory. Only main deploys the static site. See the Actions job for the published URL.
 

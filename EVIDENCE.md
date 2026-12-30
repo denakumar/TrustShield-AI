@@ -59,3 +59,15 @@ positive rate stayed at 7.5%. Standalone model false alarms increased from 0 to 
 Indirect impersonation still needs work. The corpus is synthetic and developer-authored.
 Node regression and benchmark checks ran locally. Registry DNS failed. Direct browser
 file access was blocked. Pages returned 404. Check Actions for later hosted results.
+
+## Deployment verified · 30 December 2026
+
+[Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/) · [GitHub Actions run 7](https://github.com/denakumar/TrustShield-AI/actions/runs/52680284188)
+
+The earlier Pages 404 and unverified browser status were resolved. Playwright 1.56.1
+could not install Chromium on Ubuntu 26.04. Pinning the test job to Ubuntu 24.04
+allowed the Node regression tests, benchmark comparison, Chromium tests, static
+build and Pages upload to finish. The publish job succeeded. Browser automation
+tested generated QR and English OCR fixtures in CI. On the public site, Codex
+verified the Bank alert produced High concern, masked the OTP and link, flagged
+the ₹499 mismatch and cleared the report. No real customer messages were used.
