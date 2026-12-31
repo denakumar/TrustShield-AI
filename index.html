@@ -1394,7 +1394,7 @@ const phonetic={
  hint:['Seidhiyai ottavum. Ragasiyangalai pagiraatheenga.','Sandesh paste karein. Gupt code mat daalein.'],
  retry:['Thelivaana padathai thaervu seiyunga.','Saaf tasveer chunein.']
 }
-let playback=null
+let playback=null,guideRecoveryOpen=false
 function guidanceKeys(){
  const incident=el('recovery').open&&el('incident').value
  const keys=[]
@@ -1429,6 +1429,7 @@ function localVoice(code){
 }
 function readGuidance(approximate){
  stopReading()
+ guideRecoveryOpen=el('recovery').open
  const keys=guidanceKeys()
  const nodes=keys.map(key=>{
   const item=document.createElement('li')
@@ -1480,7 +1481,10 @@ el('approx').onclick=()=>{
  readGuidance(true)
 }
 el('slow').onchange=()=>{if(playback)stopReading()}
-el('recovery').ontoggle=()=>{if(playback||!el('audioGuide').hidden)stopReading()}
+// A delayed toggle from before Read aloud was pressed must not erase the new guide.
+el('recovery').ontoggle=()=>{
+ if(el('recovery').open!==guideRecoveryOpen&&(playback||!el('audioGuide').hidden))stopReading()
+}
 globalThis.addEventListener?.('pagehide',stopReading)
 el('language').onchange=()=>{
  const selected=el('incident').value,expanded=el('recovery').open

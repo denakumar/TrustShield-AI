@@ -44,6 +44,13 @@ async function run(){
    await page.focus('#voice');await page.keyboard.press('Enter')
    assert.ok(await page.isHidden('#approx'))
    assert.ok(await page.locator('#audioSteps li').count()>=3)
+   // Reproduce a queued toggle delivered after a new keyboard-initiated guide.
+   await page.dispatchEvent('#recovery','toggle')
+   assert.ok(await page.isVisible('#audioGuide'))
+   assert.ok(await page.locator('#audioSteps li').count()>=3)
+   await page.click('#recover')
+   await page.waitForSelector('#audioGuide',{state:'hidden'})
+   await page.click('#recover')
    await voices([['en-US',true],['en-IN',true]])
    const before=await page.evaluate(()=>fixture.queue.length)
    await page.click('#voice')
