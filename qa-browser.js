@@ -32,7 +32,13 @@ async function verify(page){
  await page.fill('#amount','-499')
  await page.click('#scan')
  assert.equal(await page.innerText('#advice'),'தொகை பூஜ்ஜியத்தை விட அதிகமாக இருக்க வேண்டும். அதிகபட்சமாக இரண்டு தசம இடங்கள் மட்டுமே அனுமதிக்கப்படும்.')
- assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ for(const width of [320,360,390]){
+  await page.setViewportSize({width,height:800})
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth?[]:
+   [...document.querySelectorAll('body *')].filter(n=>n.getBoundingClientRect().right>innerWidth).map(n=>n.id||n.tagName))
+  assert.deepEqual(overflow,[])
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+ }
  await page.selectOption('#language','2')
  assert.match(await page.innerText('#advice'),/शून्य/)
  await page.selectOption('#language','0')
