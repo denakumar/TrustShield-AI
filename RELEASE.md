@@ -1,4 +1,18 @@
-# TrustShield AI 1.1.0 release checks
+# TrustShield AI 1.1.1 release checks
+
+## Context precision
+
+| Development set | Fraud high concern | Ordinary high concern | Ordinary cautions before | Ordinary cautions now |
+| --- | ---: | ---: | ---: | ---: |
+| evaluation.txt | 60/60 | 0/60 | 10/60 | 0/60 |
+| fresh.txt | 40/40 | 0/40 | 4/40 | 1/40 |
+| Combined | 100/100 | 0/100 | 14/100 | 1/100 |
+
+The remaining caution involves an urgent security update with a link. Combined ordinary warnings fell to 1%. The smaller set alone has 2.5%. These examples informed tuning, so the figures describe regression performance only. The scanner still cannot verify a sender or website. A malicious message could imitate a routine notice.
+
+Run `node release-test.js` for the thresholds and `node notice-test.js` for paired checks. The latter exercises 13 variations of routine notices, each with five added risky requests, plus 13 other risky messages. Browser checks exercise localized verification guidance.
+
+## Version 1.1.0 coverage
 
 Run `npm run release` with Node 24 and Chromium. The suite covers synthetic merchant codes, malformed fields, forwarding headers, fraud and ordinary messages, mobile recovery steps, a simulated installation offer, and offline OCR before and after regional pack selection. Run `node v11-test.js` for the focused parser and message checks.
 

@@ -3,7 +3,7 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const html=fs.readFileSync('index.html','utf8')
 const analyze=vm.runInNewContext(html.split('<script id="engine">')[1].split('</script>')[0]+'\nanalyze')
 assert.ok(html.includes('<footer>v'+require('./package.json').version+' '))
-for(const [file,count,maxCaution] of [['evaluation.txt',60,10],['fresh.txt',40,4]]){
+for(const [file,count,maxCaution] of [['evaluation.txt',60,0],['fresh.txt',40,1]]){
  const stats={fraud:0,high:0,ordinary:0,falseHigh:0,caution:0}
  let fraud
  for(const row of fs.readFileSync(file,'utf8').split(/\r?\n/)){

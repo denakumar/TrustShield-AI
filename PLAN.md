@@ -14,6 +14,7 @@ from requests, clearing sensitive results on edit and avoiding absolute safety c
 - [ ] Verify actual Android installation, upgrade, offline restart and incoming WhatsApp and SMS shares.
 - [ ] Check Tamil, Hindi and phonetic speech with native speakers on phones, including 1930.
 - [ ] Measure low-memory Android scans and try real printed, blurred and overlapping codes.
-- [ ] Score a new independent consented, redacted dataset. The two development sets give 0/100 ordinary messages at high concern and 14/100 with any warning. The latter remains above the 2% target.
+- [x] Reduce ordinary messages receiving any warning below 2% across the two combined development sets. The v1.1.1 candidate reduces this from 14/100 to 1/100 with 100/100 fraud examples still at high concern.
+- [ ] Score a new independent consented, redacted dataset. The development sets informed the rules.
 
 Telugu and Kannada are out of scope. See [field checks](RELEASE.md#field-validation-tools) for reproducible steps. Keep the open boxes until actual observations are available.

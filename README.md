@@ -2,7 +2,11 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/)
 
-## v1.1.0 · Release candidate
+## v1.1.1 · Release candidate
+
+Some routine notices, such as school timetables and in-person registration instructions, now receive contextual guidance without triggering a generic warning. Always verify the destination independently. The scanner does not open links or establish their ownership.
+
+## v1.1.0 · Published
 
 Paste a forwarded message or upload a merchant QR image. The scanner skips common chat timestamps and forwarding labels. Enter a sender separately if you want the sender check. New warnings cover paid review tasks, intrusive loan offers and threatening smart meter callbacks.
 

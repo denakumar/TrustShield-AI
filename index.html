@@ -168,7 +168,7 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 <div id="privacy" hidden><button id="semantic">Check for other warning signs</button><p id="meaning" role="status"></p><details id="previewDraft"><summary id="draft">Preview before sharing</summary><label id="privateLabel" for="masked">Some details are hidden. Check for names, codes and links before sharing.</label><textarea id="masked" spellcheck="false" readonly rows="4"></textarea><button id="copy">Copy draft</button></details></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
 <div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><ol id="urgent"></ol><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
 <details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
-</div><footer>v1.1.0 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
+</div><footer>v1.1.1 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
 <script id="engine">
 
 // Strip only standalone forwarding notices and structured export prefixes.
@@ -518,6 +518,32 @@ function threats(text,sender){
  if(risky)return hit('Phishing','The link resembles a bank address or hides the destination. Open the official app yourself.')
 }
 
+// Only consider one generic signal, possibly duplicated by the word model.
+// Match the full notice. A second instruction or a new payment destination
+// must not inherit the benign context of the first clause.
+function routineTip(text){
+ if(text.length>240||/[\r\n@₹$%]|\b(?:otp|pin|password|passcode|urgent|security|login|kyc|verify|claim|reward|cashback|deposit|refund|upi|bank|account|send|share|download|click|now|secret|new number)\b/i.test(text))return
+ const s=text.toLowerCase().trim().replace(/[.!।]+$/u,'').replace(/ +/g,' ')
+ if(s.includes('https://')){
+  // Public schedule and school news notices only. No paths, parameters,
+  // shortened addresses, IDNs, numeric hosts or extra links.
+  const link=s.match(/https:\/\/(?:[a-z]{2,32}\.){1,2}[a-z]{2,16}\/?(?= |$)/)
+  if(!link||linkRisk(s).hosts.length!==1||
+     /(?:bit\.ly|tinyurl\.|is\.gd|cutt\.ly|rb\.gy|shorturl\.|t\.co\b|tiny\.cc|rebrand\.ly|ow\.ly|buff\.ly|goo\.gl|sbi|bank|hdfc|icici|pay|\.gov\.in\.|\.(?:top|xyz|club|live|work|vip|apk|cfd)\/?$)/.test(link[0]))return
+  const notice=s.replace(link[0],'#')
+  if(/^(?:(?:(?:see|view|check) )?(?:the |our |updated )?(?:(?:class|exam|school|train|bus) )?(?:timetable|schedule|results)(?: (?:is )?(?:on|at|here|available at))? #|(?:our|the) (?:school|college|team|class) (?:won|received) (?:a |an |the )?(?:prize|award|medal) (?:see|details at|more at) #|(?:the )?(?:train|bus|service|metro) (?:was |is |has been )?(?:suspended|delayed|cancelled) (?:visit|see|check) # for (?:times|updates|details)|(?:अगली |आज की |कल की )?(?:कक्षा|परीक्षा|बैठक) का लिंक #)$/.test(notice))return 'noticeLink'
+  return
+ }
+ if(/^(?:please )?scan (?:the |your )?qr(?: code)? at (?:the )?(?:reception|entrance|gate|ticket counter) for (?:your |a )?(?:ticket|entry|admission|check-in|attendance)$/.test(s))return 'noticeQR'
+ if(/^(?:please )?install (?:the |your )?(?:app|application|software) (?:only )?from (?:your |the |our )?(?:official )?(?:company|work|office|employee|school) (?:portal|app store)$/.test(s))return 'noticeApp'
+ if(/^(?:please )?(?:transfer|pay) (?:the |your |monthly )?rent (?:by|on) (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|the first) (?:as per|under|according to) (?:our |your |the )?(?:lease|rental agreement)$/.test(s)||
+    /^(?:please )?pay (?:the |your )?(?:registration|entry|admission|exam|tuition) fee(?: within \d{1,2} minutes)? at (?:the )?(?:counter|front desk|reception|office)$/.test(s))return 'noticePay'
+ if(/^(?:the )?(?:registration|entry|admission|course|conference) fees? (?:includes?|covers?) (?:lunch|dinner|meals|stationery|books|materials|refreshments|transport)(?:(?:, | and | & )(?:lunch|dinner|meals|stationery|books|materials|refreshments|transport)){0,4}$/.test(s)||
+    /^(?:the |our |my )?(?:lottery |raffle |cash )?(?:prize|winnings) (?:was|were|has been|have been) donated to (?:a |the )?(?:charity|school|hospital|foundation)$/.test(s)||
+    /^(?:we|staff|employees|our team) (?:will |can |may |should )?work from home (?:immediately |today |tomorrow )?(?:due to|because of) (?:heavy |bad )?(?:rain|weather|flooding|snow|storms?)$/.test(s)||
+    /^gift cards? (?:is|are) (?:available|in stock) at (?:the |our )?(?:bookshop|bookstore|store|counter|shop)$/.test(s)||
+    /^(?:புத்தக |முதல் |இரண்டாம் )?பரிசு (?:பெற்றதற்கு|வென்றதற்கு) (?:மனமார்ந்த )?வாழ்த்துகள்$/u.test(s))return 'caution'
+}
 function analyze(raw,sender=''){
  const original=messageBody(raw).normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g,'')
  const text=original.replace(/[^\S\r\n]+/g,' ')
@@ -577,16 +603,29 @@ function analyze(raw,sender=''){
    /verification code expires|खेल प्रतियोगिता.*शुल्क.*तक/i.test(text)
   if(routineNotice)flags.length=0
  }
+ // The word model may repeat a generic cue (e.g. gift + cards).
+ // Keep all distinct warnings, including any additional evidence on links.
+ const generic=flags.filter(f=>!f.startsWith('Model'))
+ const candidate=!pattern&&!request&&!impersonation&&flags.length>0&&flags.length<=2&&generic.length<=1&&
+  !generic.some(f=>f.startsWith('Possible bulk'))?routineTip(text):undefined
+ if(candidate&&!text.includes('://')&&flags.length===2&&generic.length===1&&matches.length<3)
+  flags.splice(flags.findIndex(f=>f.startsWith('Model')),1)
  const high=!lesson&&!casual&&(request||impersonation||flags.length>=2||(!routineNotice&&!routine&&!receipt&&!contextOnly&&matches.length>=3)||Boolean(pattern?.strong))
  if(pattern&&!flags.length)flags.push(pattern.reason)
  if(high&&!flags.length)flags.push('Model · experimental pattern match')
+ const notice=!high&&flags.length===1?candidate:undefined
+ if(notice)flags.pop()
  const category=pattern?.category||(request?'Credential request':impersonation?'Possible impersonation':flags.length?'Other warning':'No warning signs')
  const masked=maskMore(original).replace(/\b(password|pin|otp)\s*[:=]\s*\S+/gi,'$1 [hidden]').replace(/(?:https?:\/\/|www\.)\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+/g,'[address]').replace(/(?:[\p{L}\d-]+\.)+[\p{L}]{2,}(?:[/?#]\S*)?/gu,'[link]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[ID]').replace(/\d(?:[ -]?\d){3,}/g,'[number]')
- return {flags,masked,high,category,reason:pattern?.reason||''}
+ return {flags,masked,high,category,notice,reason:pattern?.reason||''}
 }
 </script>
 <script>
 const words={
+ noticeLink:['This link has not been verified. Check the notice on the organization’s own site.','இணைப்பு சரிபார்க்கப்படவில்லை. நிறுவனத்தின் இணையதளத்தில் அறிவிப்பைப் பாருங்கள்.','लिंक की पुष्टि नहीं हुई है। संस्था की अपनी वेबसाइट पर सूचना देखें।'],
+ noticeQR:['Confirm the QR with staff. Stop if it asks for payment or a PIN.','QR குறியீட்டை ஊழியரிடம் உறுதி செய்யுங்கள். பணம் அல்லது PIN கேட்டால் நிறுத்துங்கள்.','कर्मचारी से QR की पुष्टि करें। पैसे या PIN माँगने पर रुकें।'],
+ noticePay:['Confirm the amount and recipient using your existing records before paying.','செலுத்தும் முன் உங்கள் பதிவுகளில் தொகையையும் பெறுநரையும் சரிபாருங்கள்.','भुगतान से पहले अपने रिकॉर्ड से रकम और प्राप्तकर्ता की पुष्टि करें।'],
+ noticeApp:['Open the company portal yourself to confirm the app before installing.','செயலியை நிறுவும் முன் நிறுவனத்தின் தளத்தை நீங்களே திறந்து உறுதி செய்யுங்கள்.','ऐप इंस्टॉल करने से पहले खुद कंपनी का पोर्टल खोलकर जाँचें।'],
  merchantQR:['Merchant QR. Confirm the UPI ID and amount with the merchant. A checksum does not verify the payee.','வணிகர் QR. UPI முகவரி மற்றும் தொகையை வணிகரிடம் உறுதி செய்யவும். குறியீட்டுச் சரிபார்ப்பு பெறுநரை உறுதிப்படுத்தாது.','व्यापारी QR। व्यापारी से UPI आईडी और रकम की पुष्टि करें। कोड की जांच से पहचान साबित नहीं होती।'],
  badQR:['Cannot verify this merchant QR. Use a clear Indian QR with a UPI address or paste a UPI payment link.','இந்த வணிகர் QR ஐச் சரிபார்க்க முடியவில்லை. UPI முகவரி கொண்ட தெளிவான இந்திய QR அல்லது UPI இணைப்பைப் பயன்படுத்தவும்.','इस व्यापारी QR की जांच नहीं हो सकी। UPI आईडी वाला स्पष्ट भारतीय QR या UPI भुगतान लिंक इस्तेमाल करें।'],
  taskTip:['Do not pay to unlock review earnings. Save the messages and report the group.','மதிப்பீட்டுக்கான பணத்தைப் பெற கட்டணம் செலுத்தாதீர்கள். செய்திகளைச் சேமித்துக் குழுவைப் புகாரளிக்கவும்.','समीक्षा की कमाई निकालने के लिए पैसे न दें। संदेश सुरक्षित रखें और समूह की रिपोर्ट करें।'],
@@ -929,7 +968,7 @@ el('scan').onclick=()=>{
  const body=messageBody(msg.value)
  if(!body){el('advice').textContent=tr('enter');msg.focus();return}
  if(paymentKind(msg.value))return showPayment(body)
- const {flags,high,masked,category,reason}=analyze(msg.value,el('sender').value||'')
+ const {flags,high,masked,category,reason,notice}=analyze(msg.value,el('sender').value||'')
  if(flags.length){
   evidence(masked)
   el('category').textContent=tr('patternLabel')+' · '+categoryText(category)+(!lang&&reason&&!flags.includes(reason)?' — '+reason:'')
@@ -938,7 +977,7 @@ el('scan').onclick=()=>{
  risk(high?'high':flags.length?'check':'none')
  el('level').textContent=tr(high?'high':flags.length?'check':'none')
  for(const f of flags){if(lang&&f===reason)continue;const li=document.createElement('li');li.textContent=translateReason(f);el('signals').append(li)}
- reportTip=flags.length?tipFor(category):null
+ reportTip=flags.length?tipFor(category):notice==='caution'?null:notice??null
  el('advice').textContent=tr(reportTip||'caution')
  el('privacy').hidden=false;el('masked').value=masked
  imageAdvice()
@@ -1263,6 +1302,10 @@ const phonetic={
  receiptNow:['Raseedhu matrum transaction number ai saemiyunga.','Raseed aur transaction number sambhaal kar rakhein.'],
  high:['Adhiga aabathu.','Bahut khatra hai.'],
  check:['Gavanamaaga saripaarkkavum.','Dhyaan se jaanch karein.'],
+ noticeLink:['Niruvana thalathil arivippai paarunga.','Sanstha ki website par soochna dekhein.'],
+ noticeQR:['Panam alladhu pin kettaal niruthunga.','Paise ya pin maange to rukein.'],
+ noticePay:['Thogaiyum perunaraiyum sari paarunga.','Rakam aur paane waale ki jaanch karein.'],
+ noticeApp:['Niruvana thalathil seyalai sari paarunga.','Company portal par app jaanchein.'],
  none:['Echarikkai arikurigal illai.','Khatre ke sanket nahin mile.'],
  stop:['Panam anuppaatheenga. Link thirakkaatheenga. Code sollaatheenga.','Paise mat bhejiye. Link mat kholiye. Code mat bataaiye.'],
  verify:['Nambagamaana ennil azhaithu urudhi seiyunga.','Bharosemand number par call karke pushti karein.'],

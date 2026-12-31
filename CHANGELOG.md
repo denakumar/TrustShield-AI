@@ -1,6 +1,12 @@
 # TrustShield AI release history
 
-## 1.1.0 · Candidate
+## 1.1.1 · Candidate
+
+- Reduce generic warnings for narrowly defined schedules, event information, workplace notices and routine expense reminders.
+- Keep guidance for unverified links, payments, app installation and QR codes in English, Hindi and Tamil.
+- Check mixed instructions and enforce stricter ordinary-message thresholds in CI.
+
+## 1.1.0 · Published
 
 - Check merchant QR fields and checksum before comparing the recipient and amount.
 - Skip common chat headers and flag paid reviews, predatory loan offers and smart meter threats.
