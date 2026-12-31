@@ -44,3 +44,13 @@ The separate examples.json and challenge.json checks score exact category or abs
 - Listen to Tamil, Hindi and phonetic summaries on physical devices. Confirm pronunciation, pacing, and the helpline digits with native speakers.
 - Measure actual low-memory phone behavior, particularly large photographs, blurred receipts and overlapping codes. Synthetic tilted images and desktop Chromium do not establish device performance.
 - Evaluate the detector on an independent, consented, redacted dataset before advertising recall or false-alarm rates.
+
+## Field validation tools
+
+Run `node offline-test.js --fresh --android` from a workstation with project dependencies installed, Android platform tools and one dedicated, already authorized Android test device with Chrome open. The runner uses temporary ADB forwarding, a new tab and a local build on a random loopback port. Use a disposable Chrome profile since the test site caches assets. The runner disconnects the test server after preloading the three OCR languages. It leaves the phone network settings alone.
+
+The same ten alternating image scans run in desktop CI. They include replacing an OCR upload with a QR, checking results and worker cleanup, and timing each scan. On Android, the runner requests Chrome package memory samples before setup and after each alternating scan. PSS is proportional set size across reported Chrome processes. These samples include unrelated Chrome activity and can miss peaks. Use a device profiler for peak memory. A desktop pass does not complete phone testing.
+
+Use fictional texts from the tests for OS-level sharing. Check that the received text populates the scanner once, that Clear removes it, and that reopening does not restore it. Confirm native installation, upgrade, offline restart, speech and printed-code handling separately.
+
+For external evaluation, run `node field-score.js < /path/outside/repo/redacted.tsv` in a shell supporting input redirection. Use a new consented dataset with one UTF-8 line per example, no header, the label `fraud` or `ordinary`, a tab, then one redacted message of up to 6,000 characters. Keep it outside Git. The local tool checks text only, omits exact duplicates after trimming, rejects conflicting labels and reports aggregate results at both thresholds. Undefined precision appears as null. It cannot establish consent or independence. Check for overlap with development data before use.

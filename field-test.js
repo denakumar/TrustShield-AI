@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),score=require('./field-score')
+const data='fraud\tSend OTP now\nordinary\tLunch tomorrow\nordinary\tPay now'
+const stats=score(data+'\nordinary\tLunch tomorrow')
+assert.equal(stats.duplicates,1)
+assert.equal(stats.high.tp,1)
+assert.equal(stats.high.falseAlarmPct,0)
+assert.equal(stats.anyWarning.falseAlarmPct,50)
+assert.equal(stats.anyWarning.precisionPct,50)
+assert.equal(score('fraud\tMeet tomorrow\nordinary\tLunch tomorrow').high.precisionPct,null)
+for(const bad of ['','spam\tTest','ordinary\tTest',data+'\nfraud\tLunch tomorrow',data+'\nordinary\t ',data+'\nfraud\tText\textra'])assert.throws(()=>score(bad))
+const {spawnSync}=require('node:child_process')
+for(const input of [data,data+'\ninvalid\tLunch tomorrow']){
+ const run=spawnSync(process.execPath,['field-score.js'],{input,encoding:'utf8'})
+ assert.equal(run.status,input===data?0:1)
+ assert.ok(!/Lunch|Pay now|OTP/.test(run.stdout+run.stderr))
+}
+console.log('PASS: aggregate scoring, duplicate handling, malformed input and private output')
+const {pss}=require('./phone-check')
+assert.equal(pss('TOTAL PSS: 110 TOTAL RSS: 300\nTOTAL PSS: 90'),200)
+assert.equal(pss('Unavailable'),null)

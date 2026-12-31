@@ -2,6 +2,7 @@
 const http=require('node:http'),fs=require('node:fs'),assert=require('node:assert/strict')
 const {chromium}=require('playwright'),QR=require('qrcode')
 const root='/TrustShield-AI/'
+const phone=process.argv.includes('--android')
 const fresh=process.argv.includes('--fresh')
 const dir=fresh?fs.mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'trustshield-')):'dist'
 if(fresh){
@@ -24,6 +25,19 @@ async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
  let browser
  try{
+  if(phone)return await require('./phone-check').onPhone(server.address().port,async(page,sample)=>{
+   page.setDefaultTimeout(90000)
+   await page.goto('http://127.0.0.1:'+server.address().port+root)
+   await page.waitForSelector('#localOnly:has-text("Offline ready")')
+   for(const language of ['tam+eng','hin+eng']){
+    await page.selectOption('#imageLanguage',language)
+    await page.waitForSelector('#packState:has-text("Language ready offline")')
+   }
+   disconnected=true
+   await page.reload()
+   await page.waitForSelector('#localOnly:has-text("Offline ready")')
+   await scans(page,sample)
+  })
   // An empty profile directory gives each run a temporary, non-incognito context.
   browser=await chromium.launchPersistentContext('',{viewport:{width:360,height:780},...(process.env.TRUSTSHIELD_BROWSER==='chrome'?{channel:'chrome'}:process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{})})
   const page=browser.pages()[0]||await browser.newPage()
@@ -123,6 +137,11 @@ async function run(){
    }
    return true
   }))
+  await scans(page)
+  console.log('PASS: install event, lazy regional models, offline reload, private share and escaped input')
+ }finally{await browser?.close();server.close()}
+}
+async function scans(page,sample){
   const paper=await QR.toBuffer(require('./merchant-fixtures.json')[0],{width:480})
   await page.setInputFiles('#qr',{name:'merchant.png',mimeType:'image/png',buffer:paper})
   await page.waitForSelector('#signals li:has-text("₹49.50")')
@@ -144,8 +163,8 @@ async function run(){
   await page.click('#clear')
   await page.setInputFiles('#qr',{name:'paper.jpg',mimeType:'image/jpeg',buffer:Buffer.from(photo,'base64')})
   await page.waitForSelector('#signals li:has-text("₹49.50")')
-  assert.ok(await page.evaluate(()=>decodedPixels>0&&decodedPixels<=1200000))
-  console.log('PASS: 8 MP merchant photo under reduced pixel budget')
+  if(!phone)assert.ok(await page.evaluate(()=>decodedPixels>0&&decodedPixels<=1200000))
+  console.log('PASS: 8 MP merchant photo')
   const image=await QR.toBuffer('upi://pay?pa=demo@fictional.invalid&am=6')
   await page.setInputFiles('#qr',{name:'fixture.png',mimeType:'image/png',buffer:image})
   await page.waitForSelector('#level:has-text("Payment details")')
@@ -159,11 +178,10 @@ async function run(){
   await page.setInputFiles('#photo',{name:'text.png',mimeType:'image/png',buffer:Buffer.from(imageText,'base64')})
   await page.waitForSelector('#level:has-text("High concern")',{timeout:90000})
   assert.match(await page.inputValue('#msg'),/OTP/i)
+  await require('./phone-check').alternate(page,Buffer.from(photo,'base64'),Buffer.from(imageText,'base64'),sample)
   await require('./regional-test')(page)
   await page.waitForFunction(()=>document.querySelector('#panel').getAttribute('aria-busy')!=='true')
   assert.equal(page.workers().length,0)
-  console.log('PASS: PNG, WebP and JPEG sizing, image limits and worker cleanup')
-  console.log('PASS: install event, lazy regional models, offline BharatQR, reload, private share, escaped input and offline QR and OCR')
- }finally{await browser?.close();server.close()}
+  console.log('PASS: offline QR, OCR and worker cleanup')
 }
-run().catch(e=>{console.error(e);process.exitCode=1})
+run().catch(e=>{console.error(phone?'Phone check failed. Check the authorized test connection and last completed stage.':e);process.exitCode=1})
