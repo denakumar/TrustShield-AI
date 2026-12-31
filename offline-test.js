@@ -22,6 +22,26 @@ const server=http.createServer((req,res)=>{
  res.setHeader('Content-Type',name.endsWith('.ico')?'image/x-icon':name.endsWith('.png')?'image/png':name.endsWith('.svg')?'image/svg+xml':name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('js')?'text/javascript':name.endsWith('json')?'application/manifest+json':name.endsWith('wasm')?'application/wasm':'application/octet-stream')
  fs.createReadStream(dir+'/'+name).pipe(res)
 })
+async function offlineNavigation(page,url){
+ await page.focus('#skip')
+ await page.keyboard.press('Enter')
+ await page.waitForURL(url+'#scanner')
+ for(const suffix of ['#scanner','?utm=1','?utm=1#scanner','index.html?utm=1#scanner','']){
+  const target=url+suffix
+  if(page.url()!==target)await page.goto(target)
+  const [response]=await Promise.all([
+   page.waitForNavigation({waitUntil:'domcontentloaded'}),
+   page.evaluate(()=>location.reload())
+  ])
+  assert.ok(response?.ok()&&response.fromServiceWorker(),target)
+  assert.equal(page.url(),target)
+  await page.click('#bank')
+  await page.click('#scan')
+  assert.ok(await page.isVisible('#emergency'))
+  await page.click('#clear')
+  console.log('PASS: offline navigation and reload',suffix||'root')
+ }
+}
 async function run(){
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
  let browser
@@ -102,6 +122,7 @@ async function run(){
    return scanScale(4000,4000,2000000)<.36
   }),true)
   disconnected=true;await page.context().setOffline(true)
+  await offlineNavigation(page,url)
   await page.fill('#msg','Kindly remit the advance')
   await page.click('#scan')
   await page.click('#semantic')

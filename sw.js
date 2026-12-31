@@ -29,7 +29,14 @@ self.addEventListener('fetch',event=>{
   return
  }
  if(request.method!=='GET')return
- const url=request.url===absolute('./')?absolute('index.html'):request.url
+ // Only scanner navigations share a cache key. Keep asset requests exact.
+ let url=request.url
+ if(request.mode==='navigate'){
+  const target=new URL(url)
+  target.search=''
+  target.hash=''
+  if(target.href===absolute('./')||target.href===absolute('index.html'))url=absolute('index.html')
+ }else if(url===absolute('./'))url=absolute('index.html')
  if(optional.has(url)){
   event.respondWith((async()=>{
    const cache=await caches.open(cacheName)

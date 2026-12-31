@@ -1,6 +1,11 @@
 # TrustShield AI release history
 
-## 1.1.3 · Candidate
+## 1.1.4 · Candidate
+
+- Resolve scanner navigations with query strings or fragments to the cached index page (ISSUE-007).
+- Test offline reload and analysis in Chromium after keyboard navigation and direct visits.
+
+## 1.1.3 · Published
 
 - Download one device-compatible OCR core and selected screenshot data on demand. Use the existing JavaScript scorer for additional warnings.
 - Add project icons, link preview metadata, localized titles and a keyboard shortcut to the scanner.

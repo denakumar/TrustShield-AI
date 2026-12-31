@@ -2,7 +2,11 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/)
 
-## v1.1.3 · Release candidate
+## v1.1.4 · Release candidate
+
+Once **Offline ready** appears, you can reload the scanner offline after using **Skip to scanner** or opening a link with a query string. These links use the same cached page.
+
+## v1.1.3 · Published
 
 The initial offline download covers text, payment checks and QR images. For offline screenshot checks, select the screenshot language and choose **Download for offline screenshots** while connected. The first screenshot also starts this download. Wait for **Language ready offline** before disconnecting. English requires about 7 MB of files. Tamil or Hindi adds about 1.4 MB each. Actual transfer depends on caching and compression.
 
