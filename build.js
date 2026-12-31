@@ -17,6 +17,13 @@ for(const name of ['jsqr','tesseract.js','tesseract.js-core',...languages.map(co
  }
 }
 
+for(const name of ['tesseract.min.js','worker.min.js']){
+ const notice=name+'.LICENSE.txt'
+ fs.copyFileSync(path.join('node_modules/tesseract.js/dist',notice),path.join(root,notice))
+}
+for(const name of ['LICENSE','PRIVACY.md','TERMS.md','COPYRIGHT.md','DISCLAIMER.md','SECURITY.md','THIRD_PARTY_NOTICES.md']){
+ fs.copyFileSync(name,path.join(root,name+'.txt'))
+}
 // Render the app icon at install sizes, then fingerprint the entire offline bundle.
 const {Resvg}=require('@resvg/resvg-js')
 const icon=fs.readFileSync('shield.svg')

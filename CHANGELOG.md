@@ -1,6 +1,11 @@
 # TrustShield AI release history
 
-## 1.1.4 · Candidate
+## 1.2.0 · Candidate
+
+- Add a group demonstration, printable participation record and public app link in three languages.
+- Explain local checks, privacy and usage limits. Add optional public GitHub feedback and educational demo requests.
+
+## 1.1.4 · Published
 
 - Resolve scanner navigations with query strings or fragments to the cached index page (ISSUE-007).
 - Test offline reload and analysis in Chromium after keyboard navigation and direct visits.

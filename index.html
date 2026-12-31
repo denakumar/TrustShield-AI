@@ -134,6 +134,22 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 .skip{position:absolute;top:8px;left:8px;z-index:10;padding:12px;background:white;color:var(--ink);transform:translateY(-160%)}
 .skip:focus{transform:none}
 #imageOptions small{flex-basis:100%;overflow-wrap:anywhere}
+#trust{margin-top:18px;overflow-wrap:anywhere}
+#trust a{display:inline-flex;align-items:center;color:var(--green)}
+#trust p{max-width:76ch}
+#trust summary{color:var(--green)}
+#publicLink{display:block;user-select:all}
+#stage{width:min(94%,850px);padding:clamp(16px,4vw,50px);border:none;border-radius:20px;color:var(--ink);overflow-wrap:anywhere}
+#stage::backdrop{background:#102e37}
+#example{background:#eff8f4;padding:1em;border-left:5px solid var(--green);font-size:clamp(20px,3vw,32px)}
+#lesson{font-size:1.2em}
+#certificate{display:none}
+@media print{
+ body.awarding>:not(#certificate){display:none!important}
+ dialog::backdrop{display:none!important}
+ #certificate.ready{display:block;text-align:center;padding:8% 5%;border:6px double var(--green);margin:10% auto}
+ #certificate hr{margin:4em auto 1em;width:75%}
+}
 </style>
 <a class="skip" id="skip" href="#scanner">Skip to scanner</a>
 <header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><select id="language" aria-label="Language"><option value="0">English</option><option value="1">தமிழ்</option><option value="2">हिन्दी</option></select><small id="localOnly">● On-device checks</small><button id="easy" aria-pressed="false">Large text</button><button id="installApp" hidden>Install app</button></header>
@@ -181,9 +197,27 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 </div><p id="notice" role="status"></p>
 <div hidden id="note"><textarea id="summary" aria-label="Family message" rows="4" readonly></textarea><button id="share">Choose recipient</button></div>
 <div id="privacy" hidden><button id="semantic">Check for other warning signs</button><p id="meaning" role="status"></p><details id="previewDraft"><summary id="draft">Preview before sharing</summary><label id="privateLabel" for="masked">Some details are hidden. Check for names, codes and links before sharing.</label><textarea id="masked" spellcheck="false" readonly rows="4"></textarea><button id="copy">Copy draft</button></details></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
-<div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><ol id="urgent"></ol><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
-<details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
-</div><footer>v1.1.4 · <span id="footerText">Checks run on your device. No uploads or scan history. Only your large text preference is remembered. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
+<div class="links" id="resources"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><ol id="urgent"></ol><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
+<details id="classroom"><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button>
+<button id="printAward" hidden></button></details>
+</div>
+<section id="trust">
+<nav><button id="teach"></button><button id="copySite"></button></nav>
+<p role="status" id="copyStatus"></p><span id="publicLink" hidden>https://denakumar.github.io/TrustShield-AI/</span>
+<details><summary id="about"></summary>
+<p id="creator"></p><p id="methodInfo"></p><p id="privacyInfo"></p><p id="usageInfo"></p>
+<a href="https://github.com/denakumar" target="_blank" rel="noreferrer" id="profile"></a>
+</details>
+<details><summary id="contact"></summary><p id="publicWarning"></p>
+<nav><a id="demoRequest" target="_blank" rel="noreferrer" href="https://github.com/denakumar/TrustShield-AI/issues/new?title=Educational%20demo%20request&amp;body=Please%20suggest%20a%20demo%20time%20and%20language.%20Leave%20out%20personal%20details."></a>
+<a id="feedbackLink" target="_blank" rel="noreferrer" href="https://github.com/denakumar/TrustShield-AI/issues/new?title=Scanner%20feedback&amp;body=Describe%20the%20feature%20with%20fictional%20examples%20only."></a></nav></details>
+</section>
+<dialog id="stage" aria-labelledby="slideTitle">
+<b>TrustShield AI</b><div id="examples"><h2 id="slideTitle" tabindex="-1"></h2>
+<p id="example"></p><button id="reveal"></button><p id="lesson" role="status"></p>
+<button id="advance"></button></div><div id="groupQuiz"></div><button id="leave"></button></dialog>
+<div id="certificate"><b>TrustShield AI · Scam Academy</b><h2 id="awardTitle"></h2><hr><p id="awardText"></p><time id="awardDate"></time></div>
+<footer>v1.2.0 · <span id="footerText">Checks run on your device. No uploads or scan history. Only your large text preference is remembered. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
 <script id="engine">
 
 // Strip only standalone forwarding notices and structured export prefixes.
@@ -667,6 +701,33 @@ function analyze(raw,sender=''){
 </script>
 <script>
 const words={
+ teach:["Start a group demo", "குழு விளக்கத்தைத் தொடங்கு", "समूह डेमो शुरू करें"],
+ copySite:["Copy app link", "செயலி இணைப்பை நகலெடு", "ऐप का लिंक कॉपी करें"],
+ linkDone:["App link copied.", "இணைப்பு நகலெடுக்கப்பட்டது.", "लिंक कॉपी हुआ।"],
+ linkFallback:["Select and copy this public link.", "இந்த இணைப்பைத் தேர்ந்து நகலெடுக்கவும்.", "इस सार्वजनिक लिंक को चुनकर कॉपी करें।"],
+ about:["About, privacy and terms", "அறிமுகம், தனியுரிமை மற்றும் விதிமுறைகள்", "परिचय, गोपनीयता और शर्तें"],
+ creator:["Developed by Dinesh Kumar. Free for personal checks and classroom demonstrations.", "உருவாக்கியவர் தினேஷ் குமார். தனிப்பட்ட சோதனைக்கும் வகுப்பு விளக்கத்திற்கும் இலவசம்.", "डेवलपर दिनेश कुमार। निजी जाँच और कक्षा में डेमो के लिए निःशुल्क।"],
+ methodInfo:["Local rules and word patterns flag potential risks. They can miss scams or flag genuine messages. Verify the sender and payment details independently.", "சாதனத்தில் உள்ள விதிகள் மற்றும் சொற்கள் அபாயத்தைக் காட்டுகின்றன. முடிவு தவறாக இருக்கலாம். அனுப்பியவர் மற்றும் பண விவரங்களைத் தனியாகச் சரிபார்க்கவும்.", "डिवाइस पर नियम और शब्दों के पैटर्न जोखिम बताते हैं। जाँच गलत हो सकती है। भेजने वाले और भुगतान की अलग से पुष्टि करें।"],
+ privacyInfo:["Scans stay on your device. The browser caches app files and requested OCR packs. Only the large text preference is saved as a setting. Sharing, printing and external links can move information outside the app.", "சோதனை சாதனத்திலேயே நடக்கும். உலாவி செயலிக் கோப்புகளையும் கோரிய பட வாசிப்புத் தொகுப்புகளையும் சேமிக்கும். பெரிய எழுத்து விருப்பம் மட்டும் நினைவில் இருக்கும். பகிர்வு, அச்சு, வெளி இணைப்புகள் மூலம் தகவல் வெளியே செல்லலாம்.", "जाँच डिवाइस पर होती है। ब्राउज़र ऐप की फ़ाइलें और चुने गए OCR पैक रखता है। सेटिंग में केवल बड़े अक्षरों का विकल्प सहेजा जाता है। साझा करने, छापने और बाहरी लिंक से जानकारी बाहर जा सकती है।"],
+ usageInfo:["Use only material you have permission to check. This tool cannot approve payments or recover funds. Original material © 2026 its respective rights holders. Third-party licences apply.", "அனுமதியுள்ள தகவலை மட்டும் சோதிக்கவும். இந்தச் செயலி பணம் செலுத்த ஒப்புதல் தரவோ பணத்தை மீட்கவோ முடியாது. © 2026 உரிய உரிமையாளர்கள். மூன்றாம் தரப்பு உரிமங்கள் பொருந்தும்.", "केवल अधिकृत सामग्री जाँचें। यह ऐप भुगतान मंजूर या पैसा वापस नहीं कर सकता। © 2026 संबंधित अधिकार धारक। अन्य पक्षों के लाइसेंस लागू हैं।"],
+ profile:["Developer on GitHub", "GitHub உருவாக்குநர் பக்கம்", "GitHub पर डेवलपर"],
+ contact:["Feedback and educational demos", "கருத்துகளும் கல்வி விளக்கங்களும்", "सुझाव और शैक्षिक डेमो"],
+ publicWarning:["GitHub issues are public and require sign-in. Use fictional examples only. Never post private messages, screenshots, contact details or security reports.", "GitHub பதிவுகள் பொதுவானவை. உள்நுழைய வேண்டும். கற்பனை உதாரணங்களை மட்டும் பயன்படுத்தவும். தனிப்பட்ட செய்திகள், படங்கள், தொடர்பு அல்லது பாதுகாப்பு விவரங்களைப் பகிர வேண்டாம்.", "GitHub पर पोस्ट सार्वजनिक हैं और साइन इन ज़रूरी है। केवल काल्पनिक उदाहरण दें। निजी संदेश, तस्वीरें, संपर्क या सुरक्षा से जुड़ी जानकारी न डालें।"],
+ demoRequest:["Request a demo on GitHub", "GitHub வழியாக விளக்கம் கோரவும்", "GitHub पर डेमो माँगें"],
+ feedbackLink:["Give feedback on GitHub", "GitHub இல் கருத்து தெரிவிக்கவும்", "GitHub पर सुझाव दें"],
+ reveal:["Reveal the warning sign", "எச்சரிக்கையைக் காட்டு", "खतरे का संकेत देखें"],
+ leave:["Close demo", "மூடு", "बंद करें"],
+ startQuiz:["Take the quiz", "வினாடி வினாவைத் தொடங்கு", "क्विज़ शुरू करें"],
+ printAward:["Print participation certificate", "பங்கேற்புச் சான்றிதழை அச்சிடு", "भागीदारी प्रमाणपत्र छापें"],
+ awardTitle:["Certificate of participation", "பங்கேற்புச் சான்றிதழ்", "भागीदारी प्रमाणपत्र"],
+ awardText:["Completed the three-question scam awareness exercise. For participation only. No identity or professional qualification is verified.", "மூன்று கேள்விகள் கொண்ட மோசடி விழிப்புணர்வுப் பயிற்சியை முடித்தார். பங்கேற்புக்கு மட்டும். அடையாளம் அல்லது தொழில் தகுதி உறுதி செய்யப்படவில்லை.", "धोखाधड़ी जागरूकता के तीन सवाल पूरे किए। केवल भागीदारी के लिए। पहचान या पेशेवर योग्यता सत्यापित नहीं है।"],
+ case1:["“Read me the OTP to unblock your account.”", "“கணக்கைத் திறக்க OTP சொல்லுங்கள்.”", "“खाता खोलने के लिए OTP बताइए।”"],
+ tip1:["Pause. What is the caller asking for? End the call and check through your bank’s own app.", "என்ன கேட்கிறார்கள்? அழைப்பை முடித்து வங்கியின் செயலியில் சரிபாருங்கள்.", "कॉलर क्या माँग रहा है? कॉल काटें और बैंक के अपने ऐप में जाँचें।"],
+ case2:["“Scan this QR and enter your PIN to get a refund.”", "“பணம் திரும்பப் பெற QR ஸ்கேன் செய்து PIN இடுங்கள்.”", "“रिफंड के लिए QR स्कैन करें और PIN डालें।”"],
+ tip2:["Which way would the money move? Decline unexpected payment requests. Check the recipient and amount.", "பணம் யாருக்குச் செல்லும்? எதிர்பாராத பணக் கோரிக்கையை மறுக்கவும். பெறுநரையும் தொகையையும் சரிபார்க்கவும்.", "पैसा किसे जाएगा? अनचाहे भुगतान अनुरोध अस्वीकार करें। प्राप्तकर्ता और रकम जाँचें।"],
+ case3:["“Pay a deposit today to confirm your interview.”", "“நேர்காணலை உறுதிப்படுத்த இன்றே முன்பணம் செலுத்தவும்.”", "“इंटरव्यू पक्का करने के लिए आज ही जमा राशि दें।”"],
+ tip3:["What could you verify first? Find the employer’s careers page independently before responding.", "முதலில் எதைச் சரிபார்க்கலாம்? பதிலளிக்கும் முன் நிறுவனத்தின் வேலைவாய்ப்புப் பக்கத்தைத் தனியாகத் தேடுங்கள்.", "पहले क्या जाँचेंगे? जवाब देने से पहले कंपनी की भर्ती वेबसाइट खुद खोजें।"],
+
  pageTitle:['TrustShield AI · Message check','TrustShield AI · செய்தி சரிபார்ப்பு','TrustShield AI · संदेश जाँच'],
  skip:['Skip to scanner','நேரடியாகச் சரிபார்க்கச் செல்க','सीधे जाँच पर जाएँ'],
  downloadPack:['Download for offline screenshots','இணையமின்றி படங்களைப் படிக்கப் பதிவிறக்கவும்','ऑफलाइन स्क्रीनशॉट जाँच के लिए डाउनलोड करें'],
@@ -1352,6 +1413,72 @@ for(const id of ['photo','qr'])el(id).onchange=()=>readFile(el(id),id==='qr')
 el('upi').onclick=()=>{imageReview=null;el('once').checked=false;reset();el('compare').open=true;msg.value='upi://pay?pa=sample%40fictional.invalid&pn=Example&am=499&cu=INR';el('recipient').value='sample@fictional.invalid';el('amount').value='99';showPayment(msg.value)}
 
 
+// Present only fictional examples. Never read scanner fields into the demo or public links.
+function workshopLabels(){
+ for(const key of ['teach', 'copySite', 'about', 'creator', 'methodInfo', 'privacyInfo', 'usageInfo', 'profile', 'contact', 'publicWarning', 'demoRequest', 'feedbackLink', 'reveal', 'leave', 'printAward', 'awardTitle', 'awardText'])el(key).textContent=tr(key)
+ el('copyStatus').textContent=''
+}
+workshopLabels()
+el('copySite').onclick=async()=>{
+ const link=el('publicLink')
+ try{
+  await navigator.clipboard.writeText(link.textContent)
+  link.hidden=true
+  el('copyStatus').textContent=tr('linkDone')
+ }catch{
+  link.hidden=false
+  el('copyStatus').textContent=tr('linkFallback')
+ }
+}
+let slide=1
+function showExample(){
+ el('slideTitle').textContent=tr('academy')+' · '+slide+' / 3'
+ el('example').textContent=tr('case'+slide)
+ el('lesson').textContent=''
+ el('reveal').hidden=false
+ el('advance').hidden=true
+ el('advance').textContent=tr(slide===3?'startQuiz':'next')
+ el('slideTitle').focus()
+}
+el('teach').onclick=()=>{
+ slide=1
+ globalThis.speechSynthesis?.cancel()
+ el('stage').showModal()
+ showExample()
+}
+el('leave').onclick=()=>el('stage').close()
+el('stage').onclose=()=>{
+ if(el('examples').hidden){
+  el('resources').append(el('classroom'))
+  el('examples').hidden=false
+  el('classroom').open=false
+ }
+}
+el('reveal').onclick=()=>{
+ el('lesson').textContent=tr('tip'+slide)
+ el('reveal').hidden=true
+ el('advance').hidden=false
+ el('advance').focus()
+}
+el('advance').onclick=()=>{
+ if(slide<3){slide++;showExample();return}
+ // Keep the quiz in the modal so a projected scanner stays covered.
+ el('examples').hidden=true
+ el('groupQuiz').append(el('classroom'))
+ round=score=0
+ choice=null
+ question()
+ el('classroom').open=true
+ el('academy').focus()
+}
+el('printAward').onclick=()=>{
+ if(round!==quiz.length-1||choice===null)return
+ el('awardDate').textContent=new Date().toLocaleDateString(['en-IN','ta-IN','hi-IN'][lang])
+ const sheet=el('certificate')
+ document.body.classList.add('awarding')
+ sheet.classList.add('ready')
+ try{window.print()}finally{sheet.classList.remove('ready');document.body.classList.remove('awarding')}
+}
 const quiz=[
  [['A caller wants your PIN to issue a refund.','பணம் திருப்பித் தர PIN கேட்கிறார்கள்.','रिफंड के लिए PIN माँगा गया।'],['Give PIN','PIN கொடு','PIN दें'],['End call','அழைப்பை நிறுத்து','कॉल काटें'],1,['A refund does not require your PIN.','பணம் பெற PIN தேவையில்லை.','पैसे पाने के लिए PIN की जरूरत नहीं।']],
  [['A relative asks for money from a new number.','புதிய எண்ணிலிருந்து உறவினர் பணம் கேட்கிறார்.','रिश्तेदार नए नंबर से पैसे माँगते हैं।'],['Call known number','பழைய எண்ணில் அழை','पुराने नंबर पर कॉल करें'],['Pay now','உடனே அனுப்பு','अभी भेजें'],0,['Confirm identity independently.','அடையாளத்தைச் சரிபார்க்கவும்.','पहचान की अलग से पुष्टि करें।']],
@@ -1362,6 +1489,7 @@ function question(){
  const q=quiz[round]
  el('prompt').textContent=(round+1)+' / '+quiz.length+' · '+q[0][lang]
  el('answer').textContent=choice===null?'':(choice===q[3]?'✓ ':'✗ ')+q[4][lang]+' · '+score+'/'+(round+1)
+ el('printAward').hidden=choice===null||round!==quiz.length-1
  el('next').hidden=choice===null
  el('next').textContent=tr(round===quiz.length-1?'again':'next')
  ;['yes','no'].forEach((key,i)=>{
@@ -1527,6 +1655,7 @@ globalThis.addEventListener?.('pagehide',stopReading)
 el('language').onchange=()=>{
  const selected=el('incident').value,expanded=el('recovery').open
  lang=Number(el('language').value)
+ workshopLabels()
  document.title=tr('pageTitle')
  refreshPackStatus()
  document.documentElement.lang=['en','ta','hi'][lang]

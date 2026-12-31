@@ -2,7 +2,13 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/)
 
-## v1.1.4 · Release candidate
+## v1.2.0 · Release candidate
+
+Choose **Start a group demo** below the scanner for three fictional examples and a quiz in the selected language. Use a fresh tab before projecting. After the third answer, print an optional participation certificate. Write the name by hand. Close the demo with Escape. **Copy app link** shares only the public homepage. GitHub feedback is public.
+
+[Privacy](PRIVACY.md) · [Terms](TERMS.md) · [Credits](COPYRIGHT.md) · [Third-party notices](THIRD_PARTY_NOTICES.md) · [Security](SECURITY.md)
+
+## v1.1.4 · Published
 
 Once **Offline ready** appears, you can reload the scanner offline after using **Skip to scanner** or opening a link with a query string. These links use the same cached page.
 
