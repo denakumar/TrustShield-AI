@@ -1,6 +1,12 @@
 # TrustShield AI release history
 
-## 1.1.2 · QA candidate
+## 1.1.3 · Candidate
+
+- Download one device-compatible OCR core and selected screenshot data on demand. Use the existing JavaScript scorer for additional warnings.
+- Add project icons, link preview metadata, localized titles and a keyboard shortcut to the scanner.
+- Remember Large text until disabled when browser storage is available.
+
+## 1.1.2 · Published
 
 - BUG-01 and BUG-02 recognize bank advisories and compound prohibitions while checking follow-up requests separately.
 - BUG-03 and BUG-04 stop punctuation and emoji alone from producing a reassuring verdict.

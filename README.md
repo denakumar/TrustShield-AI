@@ -2,7 +2,13 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/)
 
-## v1.1.2 · QA candidate
+## v1.1.3 · Release candidate
+
+The initial offline download covers text, payment checks and QR images. For offline screenshot checks, select the screenshot language and choose **Download for offline screenshots** while connected. The first screenshot also starts this download. Wait for **Language ready offline** before disconnecting. English requires about 7 MB of files. Tamil or Hindi adds about 1.4 MB each. Actual transfer depends on caching and compression.
+
+The browser remembers only the Large text setting in local storage. Turning it off removes the preference. Scans are never saved there. Use Tab and Enter on **Skip to scanner** to bypass the header.
+
+## v1.1.2 · Published
 
 The scanner distinguishes common bank safety reminders and coordinated prohibitions from requests for credentials. Symbol-only messages ask for more information. Expected amount errors are shown next to the report in the selected language. Blank amounts remain optional.
 
@@ -77,17 +83,14 @@ Red, amber and teal reports include symbols and instructions in English, Tamil a
 
 ### Offline build
 
-Install development dependencies with npm install --ignore-scripts and run node build.js with an empty dist folder. Serve dist over HTTPS or localhost. Wait for the offline-ready indicator before disconnecting. The initial cache includes English OCR. Tamil and Hindi packs are cached separately on selection and may need downloading again after an update. Browser storage eviction can remove these files. The source server and directly opened HTML do not install the offline bundle.
+Install development dependencies with npm install --ignore-scripts and run node build.js with an empty dist folder. Serve dist over HTTPS or localhost. Wait for the offline-ready indicator before disconnecting. Screenshot packs are optional and may need downloading again after an update. Browser storage eviction can remove these files. The source server and directly opened HTML do not install the offline bundle.
 
 On supported devices, install the packaged app and choose TrustShield from the share menu. The service worker handles text and URL shares up to 6,000 characters by POST. It returns an uncached page, without adding the text to the address. Only use sharing while the app is installed with its worker active. A browser without an active worker could submit the POST to the host. Paste manually for sensitive content. Image imports are local file selections. QR scanning tries up to six codes and lets you choose a result. Overlapping codes and severely distorted photos may need cropping.
 
 Run node offline-test.js after building with Chromium installed. The synthetic challenge is regression coverage. Two previously missed examples were used to refine this version. Test results do not estimate real-world accuracy.
 ## v0.8.0 · Context and payment checks
 
-Run Analyze, then Check for other warning signs for an optional on-device ONNX comparison.
-It downloads the runtime and tiny model from this site. The model uses eight
-hand-authored concept features and three INT8 prototype vectors. The initial scan
-works without WASM. See [validation](CONTEXT.md).
+Run Analyze, then Check for other warning signs for an extra on-device comparison. As of v1.1.3 the eight features and three prototype scores run directly in JavaScript. The earlier ONNX export remains available for reference in make-intent.js.
 
 ## v0.7.0 · Message categories and payment checks
 

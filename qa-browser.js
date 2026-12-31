@@ -1,5 +1,27 @@
 const assert=require('node:assert/strict')
 async function verify(page){
+ const english=await page.title()
+ assert.ok(await page.evaluate(()=>['description','og:title','og:description','og:url','og:image'].every(key=>
+  document.querySelector('meta[name="'+key+'"],meta[property="'+key+'"]')?.content)))
+ await page.focus('#skip')
+ await page.keyboard.press('Enter')
+ await page.waitForFunction(()=>document.activeElement.id==='scanner')
+ await page.keyboard.press('Tab')
+ await page.waitForFunction(()=>document.activeElement.id==='paste')
+ await page.click('#easy')
+ await page.reload()
+ assert.equal(await page.getAttribute('#easy','aria-pressed'),'true')
+ assert.ok(await page.evaluate(()=>localStorage.length===1&&localStorage.getItem('trustshield:large-text')==='1'))
+ await page.click('#easy')
+ assert.equal(await page.evaluate(()=>localStorage.length),0)
+ for(const [lang,pattern] of [['1',/செய்தி/],['2',/संदेश/]]){
+  await page.selectOption('#language',lang)
+  assert.match(await page.title(),pattern)
+  assert.notEqual(await page.innerText('#skip'),'Skip to scanner')
+ }
+ await page.selectOption('#language','0')
+ assert.equal(await page.title(),english)
+ console.log('PASS: metadata, localized page titles, keyboard skip link and large text persistence')
  const scan=async text=>{
   await page.fill('#msg',text)
   await page.click('#scan')

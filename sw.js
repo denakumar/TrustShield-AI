@@ -3,7 +3,7 @@ const prefix='trustshield:'+self.registration.scope+':'
 const cacheName=prefix+version
 const absolute=path=>new URL(path,self.registration.scope).href
 const files=new Set(assets.map(absolute))
-const optional=new Set(['tam','hin'].map(code=>absolute(code+'.traineddata.gz')))
+const optional=new Set(assets.filter(path=>path.startsWith('core/')||path.endsWith('.traineddata.gz')||['ocr.js','worker.js'].includes(path)).map(absolute))
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets.filter(path=>!optional.has(absolute(path))).map(path=>new Request(absolute(path),{cache:'reload'})))))
 })

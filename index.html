@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; manifest-src 'self'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; connect-src 'self' blob:; img-src 'self' data: blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="./shield.svg" type="image/svg+xml">
+<meta name="description" content="Check suspicious messages, payment QR codes and UPI links for scam warning signs on your device. Available in English, Tamil and Hindi.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TrustShield AI">
+<meta property="og:title" content="TrustShield AI · Message check">
+<meta property="og:description" content="Spot scam warning signs in messages and payment requests. Checks run on your device, with offline support.">
+<meta property="og:url" content="https://denakumar.github.io/TrustShield-AI/">
+<meta property="og:image" content="https://denakumar.github.io/TrustShield-AI/shield-512.png">
+<meta property="og:image:alt" content="TrustShield AI shield with a check mark">
 <!-- install --><meta name="theme-color" content="#006c55"><title>TrustShield AI · Message check</title>
 <style>*{box-sizing:border-box}
 :root{--ink:#102e37;--green:#006c55;--edge:#d2ded9}
@@ -122,18 +131,22 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 #packState{flex:1 0 100%}
 #urgent,#steps ol{padding-left:1.5em;line-height:1.65}
 #urgent li::marker,#steps li::marker{font-weight:700}
+.skip{position:absolute;top:8px;left:8px;z-index:10;padding:12px;background:white;color:var(--ink);transform:translateY(-160%)}
+.skip:focus{transform:none}
+#imageOptions small{flex-basis:100%;overflow-wrap:anywhere}
 </style>
+<a class="skip" id="skip" href="#scanner">Skip to scanner</a>
 <header><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#007565" d="M20 1 38 8V20Q37 34 20 43Q3 34 2 20V8Z"/><path stroke="white" fill="none" stroke-width="4" d="m11 21 6 6 13-14"/></svg><b>TrustShield AI</b><select id="language" aria-label="Language"><option value="0">English</option><option value="1">தமிழ்</option><option value="2">हिन्दी</option></select><small id="localOnly">● On-device checks</small><button id="easy" aria-pressed="false">Large text</button><button id="installApp" hidden>Install app</button></header>
 <div class="hero"><div><h1 id="title">Think before <em>you trust.</em></h1>
 <p id="intro">Spot suspicious messages, compare UPI details and mask private information.</p>
-</div><svg viewBox="0 0 240 142" aria-hidden="true"><g fill="none" stroke="#badbcf"><ellipse cx="122" cy="74" rx="105" ry="44" transform="rotate(-20 122 74)"/><circle cx="122" cy="71" r="66" stroke-dasharray="3 6"/></g><rect x="47" y="30" width="132" height="82" rx="14" fill="white" stroke="#b4d6cb"/><path d="M66 52H148M66 69H120M66 86H98" stroke="#a6d7c7" stroke-width="8" stroke-linecap="round"/><path d="M157 43L198 58V78Q198 108 157 128Q116 108 116 78V58Z" fill="#00755b"/><path d="M139 82L152 94L177 69" stroke="#cbffe5" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><circle cx="27" cy="93" r="6" fill="#ffa763"/><circle cx="209" cy="31" r="5" fill="#00755b"/></svg></div><main><section><h2><label id="heading" for="msg">Message, UPI link or BharatQR</label></h2>
+</div><svg viewBox="0 0 240 142" aria-hidden="true"><g fill="none" stroke="#badbcf"><ellipse cx="122" cy="74" rx="105" ry="44" transform="rotate(-20 122 74)"/><circle cx="122" cy="71" r="66" stroke-dasharray="3 6"/></g><rect x="47" y="30" width="132" height="82" rx="14" fill="white" stroke="#b4d6cb"/><path d="M66 52H148M66 69H120M66 86H98" stroke="#a6d7c7" stroke-width="8" stroke-linecap="round"/><path d="M157 43L198 58V78Q198 108 157 128Q116 108 116 78V58Z" fill="#00755b"/><path d="M139 82L152 94L177 69" stroke="#cbffe5" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none"/><circle cx="27" cy="93" r="6" fill="#ffa763"/><circle cx="209" cy="31" r="5" fill="#00755b"/></svg></div><main id="scanner" tabindex="-1"><section><h2><label id="heading" for="msg">Message, UPI link or BharatQR</label></h2>
 <div class="tools"><button id="paste">Paste message</button><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="M3 19L13 11L21 18"/></svg><span id="photoLabel">Screenshot</span><input type="file" id="photo" accept="image/png,image/jpeg,image/webp"></label><label class="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4v4M14 20v1M21 14v1"/></svg><span id="qrLabel">Payment QR</span><input type="file" id="qr" accept="image/png,image/jpeg,image/webp"></label></div>
 <div id="imageOptions"><label id="imageLabel" for="imageLanguage">Screenshot language</label>
 <select id="imageLanguage">
 <option value="eng" lang="en">English</option>
 <option value="tam+eng" lang="ta">தமிழ் + English</option>
 <option value="hin+eng" lang="hi">हिन्दी + English</option>
-</select><small id="packState" role="status"></small></div>
+</select><button id="downloadPack" hidden>Download for offline screenshots</button><small id="packState" role="status"></small></div>
 <div id="choices" hidden></div><p id="feedback" role="status"></p>
 <textarea id="msg" autocapitalize="off" autocorrect="off" maxlength="6000" rows="5" spellcheck="false" autocomplete="off" placeholder="Paste a suspicious message here. Leave out real passwords, PINs and codes."></textarea>
 <label for="sender" id="senderLabel">Sender number or ID (optional)</label>
@@ -170,7 +183,7 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 <div id="privacy" hidden><button id="semantic">Check for other warning signs</button><p id="meaning" role="status"></p><details id="previewDraft"><summary id="draft">Preview before sharing</summary><label id="privateLabel" for="masked">Some details are hidden. Check for names, codes and links before sharing.</label><textarea id="masked" spellcheck="false" readonly rows="4"></textarea><button id="copy">Copy draft</button></details></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
 <div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><ol id="urgent"></ol><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
 <details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
-</div><footer>v1.1.2 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
+</div><footer>v1.1.3 · <span id="footerText">Checks run on your device. No uploads or scan history. Only your large text preference is remembered. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
 <script id="engine">
 
 // Strip only standalone forwarding notices and structured export prefixes.
@@ -654,6 +667,10 @@ function analyze(raw,sender=''){
 </script>
 <script>
 const words={
+ pageTitle:['TrustShield AI · Message check','TrustShield AI · செய்தி சரிபார்ப்பு','TrustShield AI · संदेश जाँच'],
+ skip:['Skip to scanner','நேரடியாகச் சரிபார்க்கச் செல்க','सीधे जाँच पर जाएँ'],
+ downloadPack:['Download for offline screenshots','இணையமின்றி படங்களைப் படிக்கப் பதிவிறக்கவும்','ऑफलाइन स्क्रीनशॉट जाँच के लिए डाउनलोड करें'],
+ packHint:['First screenshot needs a download (about 7 MB for English, 9 MB with Tamil or Hindi). Messages and QR work offline.','முதல் பட ஆய்வுக்குப் பதிவிறக்கம் தேவை (ஆங்கிலம் சுமார் 7 MB, தமிழ் அல்லது இந்தியுடன் 9 MB). செய்தி, QR ஆய்வு இணையமின்றி இயங்கும்.','पहली बार स्क्रीनशॉट के लिए डाउनलोड चाहिए (अंग्रेज़ी लगभग 7 MB, हिंदी या तमिल सहित 9 MB)। संदेश और QR ऑफलाइन चलते हैं।'],
  safetyAdvice:['This reads like safety advice. Keep your codes private and verify any follow-up request independently.','இது பாதுகாப்பு அறிவுரை போல உள்ளது. ரகசியக் குறியீடுகளைப் பகிராதீர்கள். அடுத்த கோரிக்கையைத் தனியாகச் சரிபாருங்கள்.','यह सुरक्षा सलाह लगती है। अपने कोड गुप्त रखें और किसी भी अगले अनुरोध की अलग से पुष्टि करें।'],
  insufficient:['Insufficient information','போதுமான தகவல் இல்லை','जानकारी अपर्याप्त है'],
  moreText:['Enter a message with words or numbers to analyze.','ஆய்வு செய்ய சொற்கள் அல்லது எண்கள் உள்ள செய்தியை உள்ளிடுங்கள்.','जाँच के लिए शब्दों या अंकों वाला संदेश दर्ज करें।'],
@@ -675,7 +692,7 @@ const words={
  installApp:['Install app','செயலியை நிறுவவும்','ऐप इंस्टॉल करें'],
  loadingPack:['Preparing screenshot language…','பட மொழி தயாராகிறது…','स्क्रीनशॉट की भाषा तैयार हो रही है…'],
  packReady:['Language ready offline','மொழி இணையமின்றி தயார்','भाषा ऑफलाइन तैयार है'],
- packMissing:['Connect once to download this language, or paste the text.','இந்த மொழியைப் பதிவிறக்க ஒருமுறை இணையத்தை இணைக்கவும் அல்லது உரையை ஒட்டவும்.','भाषा डाउनलोड करने के लिए एक बार ऑनलाइन आएं या पाठ पेस्ट करें।'],
+ packMissing:['Connect once to download screenshot support, or paste the text.','இந்த மொழியைப் பதிவிறக்க ஒருமுறை இணையத்தை இணைக்கவும் அல்லது உரையை ஒட்டவும்.','भाषा डाउनलोड करने के लिए एक बार ऑनलाइन आएं या पाठ पेस्ट करें।'],
 
  onceLabel:['I expect a one-time payment','ஒருமுறை மட்டும் பணம் செலுத்த விரும்புகிறேன்','मुझे सिर्फ़ एक बार भुगतान करना है'],
  onceWarning:['One-time payment expected, but this request may allow repeat debits.','ஒருமுறை மட்டுமே செலுத்த விரும்பினாலும் இந்தக் கோரிக்கை மீண்டும் பணம் பிடிக்க அனுமதிக்கலாம்.','आप एक बार भुगतान करना चाहते हैं लेकिन यह अनुरोध बार-बार पैसे काटने की अनुमति दे सकता है।'],
@@ -716,7 +733,7 @@ const words={
 
  hasReference:['A reference number does not prove who will receive the money.','பரிவர்த்தனை எண் பெறுநரை உறுதிப்படுத்தாது.','संदर्भ संख्या से प्राप्तकर्ता की पहचान साबित नहीं होती।'],
  endCall:['End the call. Do not share your screen. Verify the claim through an official number.','அழைப்பைத் துண்டிக்கவும். திரையைப் பகிராதீர்கள். அதிகாரப்பூர்வ எண்ணில் உறுதிப்படுத்தவும்.','कॉल काटें। स्क्रीन साझा न करें। आधिकारिक नंबर पर संपर्क करके पुष्टि करें।'],
- readyOffline:['● Offline ready','● இணையமின்றி இயங்கும்','● ऑफलाइन तैयार'],
+ readyOffline:['● Offline ready · Messages and QR','● செய்தியும் QR-ம் இணையமின்றி இயங்கும்','● संदेश और QR ऑफलाइन तैयार'],
  payURL:['Verify the separate link inside this payment.','பணம் செலுத்தும் கோரிக்கையில் உள்ள இணைப்பைச் சரிபார்க்கவும்.','भुगतान में दिए अलग लिंक की पुष्टि करें।'],
  payReference:['Empty transaction reference. Check the details.','பரிவர்த்தனை எண் காலியாக உள்ளது. சரிபார்க்கவும்.','लेनदेन संदर्भ खाली है। विवरण जांचें।'],
  payOrg:['Confirm the recipient with the organization.','நிறுவனத்துடன் பெறுநரை உறுதிசெய்யவும்.','संस्था से प्राप्तकर्ता की पुष्टि करें।'],
@@ -739,7 +756,7 @@ const words={
  copied:['Copied','நகலெடுக்கப்பட்டது','कॉपी किया गया'],
  manual:['Use your device’s Copy command','சாதனத்தின் நகலெடுக்கும் வசதியைப் பயன்படுத்தவும்','अपने डिवाइस पर कॉपी चुनें'],
  pasted:['Copied. Paste into a trusted conversation.','நம்பகமான நபரின் உரையாடலில் ஒட்டவும்.','भरोसेमंद व्यक्ति की चैट में पेस्ट करें।'],
- footerText:['Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.','இந்தச் சாதனத்தில் மட்டுமே ஆய்வு. பதிவேற்றம் அல்லது வரலாறு இல்லை. மோசடி மற்றும் தனிப்பட்ட விவரங்கள் விடுபடலாம்.','जाँच इसी डिवाइस पर होती है। इतिहास या अपलोड नहीं। कुछ धोखाधड़ी और निजी विवरण छूट सकते हैं।'],
+ footerText:['Checks run on your device. No uploads or scan history. Only your large text preference is remembered. Detection can miss scams and personal details. Never rely on a scan alone.','இந்தச் சாதனத்தில் மட்டுமே ஆய்வு. பதிவேற்றம் அல்லது ஆய்வு வரலாறு இல்லை. பெரிய எழுத்து விருப்பம் மட்டும் சேமிக்கப்படும். மோசடி மற்றும் தனிப்பட்ட விவரங்கள் விடுபடலாம்.','जाँच इसी डिवाइस पर होती है। जाँच का इतिहास या अपलोड नहीं। केवल बड़े अक्षरों की पसंद याद रखी जाती है। कुछ धोखाधड़ी और निजी विवरण छूट सकते हैं।'],
 
  samples:['Try a sample','மாதிரியை முயலுங்கள்','उदाहरण आज़माएँ'],
  bank:['Bank alert','வங்கி அறிவிப்பு','बैंक सूचना'],job:['Job offer','வேலை வாய்ப்பு','नौकरी का प्रस्ताव'],ta:['Tanglish','தங்கிலீஷ்','तैंगलिश'],upi:['UPI mismatch','UPI வேறுபாடு','UPI में अंतर'],
@@ -901,9 +918,20 @@ function recovery(){
  el('reportLinks').hidden=!key
 }
 el('incident').onchange=recovery
+const textPreference='trustshield:large-text'
+try{
+ if(localStorage.getItem(textPreference)==='1'){
+  document.documentElement.classList.add('easy')
+  el('easy').setAttribute('aria-pressed','true')
+ }
+}catch{ /* Private browsing may restrict storage. */ }
 el('easy').onclick=()=>{
  const enabled=document.documentElement.classList.toggle('easy')
  el('easy').setAttribute('aria-pressed',String(enabled))
+ try{
+  if(enabled)localStorage.setItem(textPreference,'1')
+  else localStorage.removeItem(textPreference)
+ }catch{ /* Keep the current session accessible. */ }
 }
 function reveal(){
  if(globalThis.matchMedia?.('(max-width:850px)').matches||document.documentElement?.classList?.contains('easy')){
@@ -922,34 +950,65 @@ function risk(state){
 function progress(active){
  el('voice').disabled=active
  el('imageLanguage').disabled=active
+ el('downloadPack').disabled=active||packState==='loadingPack'
  el('feedback').className=active?'busy':''
  el('feedback').textContent=active?tr('processing'):''
  el('panel').setAttribute('aria-busy',String(active))
 }
 let cancelPixels=null,imageReview=null
 const imageLanguages=['eng','tam+eng','hin+eng']
-let packState='',packTicket=0,packPromise=Promise.resolve(true)
-function refreshPackStatus(){el('packState').textContent=packState?tr(packState):''}
-function preparePack(){
- const token=++packTicket,choice=el('imageLanguage').value
- const regional=choice==='tam+eng'||choice==='hin+eng'
- packState=''
- if(!regional||!globalThis.navigator?.serviceWorker?.controller){
-  refreshPackStatus()
-  return Promise.resolve(true)
+// The app only uses the LSTM engine. Test i8x16.splat and i8x16.popcnt
+// once, then pass the same filename to both the pack loader and Tesseract.
+function coreFile(){
+ const simd=globalThis.WebAssembly?.validate(Uint8Array.of(0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11))
+ return 'core/tesseract-core'+(simd?'-simd':'')+'-lstm.wasm.js'
+}
+let packState='',packTicket=0
+const pendingPacks=new Map()
+function refreshPackStatus(){
+ el('packState').textContent=packState?tr(packState):''
+ el('downloadPack').disabled=packState==='loadingPack'||el('imageLanguage').disabled
+ el('downloadPack').hidden=!globalThis.navigator?.serviceWorker?.controller||packState==='packReady'
+}
+function packFiles(choice){
+ const codes=imageLanguages.includes(choice)?choice.split('+'):['eng']
+ return ['ocr.js','worker.js',coreFile(),...codes.map(code=>code+'.traineddata.gz')]
+}
+async function loadAsset(path){
+ if(!pendingPacks.has(path)){
+  pendingPacks.set(path,fetch(new URL(path,location.href)).then(response=>{
+   if(!response.ok)throw Error()
+   // The service worker commits the complete file before returning.
+   return response.body?.cancel()
+  }).finally(()=>pendingPacks.delete(path)))
  }
+ return pendingPacks.get(path)
+}
+async function preparePack(choice=el('imageLanguage').value){
+ if(!globalThis.navigator?.serviceWorker?.controller)return true
+ const token=++packTicket
  packState='loadingPack'
  refreshPackStatus()
- const file=choice.split('+')[0]+'.traineddata.gz'
- return fetch(new URL(file,location.href)).then(response=>{
-  if(!response.ok)throw Error()
-  return response.body?.cancel()
- }).then(()=>true,()=>false).then(ok=>{
-  if(token===packTicket){packState=ok?'packReady':'packMissing';refreshPackStatus()}
-  return ok
- })
+ const results=await Promise.allSettled(packFiles(choice).map(loadAsset))
+ const ok=results.every(item=>item.status==='fulfilled')
+ if(token===packTicket){packState=ok?'packReady':'packMissing';refreshPackStatus()}
+ return ok
 }
-el('imageLanguage').onchange=()=>{packPromise=preparePack()}
+async function checkPack(){
+ const token=++packTicket
+ packState='packHint'
+ refreshPackStatus()
+ if(!globalThis.caches||!globalThis.navigator?.serviceWorker?.controller)return
+ try{
+  const status=await Promise.all(packFiles(el('imageLanguage').value).map(path=>caches.match(new URL(path,location.href))))
+  if(token===packTicket&&status.every(Boolean)){
+   packState='packReady'
+   refreshPackStatus()
+  }
+ }catch{ /* Storage may be restricted. Leave the download option visible. */ }
+}
+el('imageLanguage').onchange=checkPack
+el('downloadPack').onclick=()=>preparePack()
 function imageAdvice(){
  if(!imageReview)return
  if(imageReview.uncertain&&el('panel').getAttribute('data-state')==='none'){
@@ -1058,29 +1117,11 @@ function showPayment(value){
  imageAdvice()
  reveal()
 }
-// Optional local WASM second pass. Only a vector of binary concepts enters ONNX.
-let session
-async function semanticCheck(){
- const ticket=revision,button=el('semantic'),output=el('meaning')
- const rows=semantic(messageBody(msg.value))
- if(!rows.length){output.textContent=tr('noMore');return}
- button.disabled=true;output.textContent=tr('processing')
- try{
-  if(location.protocol==='file:')throw Error('Offline')
-  await library('/ort.min.js')
-  ort.env.wasm.numThreads=1
-  ort.env.wasm.wasmPaths=new URL('.',location.href).href
-  session??=ort.InferenceSession.create(new URL('intent.onnx',location.href).href,{executionProviders:['wasm']})
-  const model=await session
-  const result=await model.run({input:new ort.Tensor('float32',Float32Array.from(rows.flat()),[rows.length,concepts.length])})
-  if(ticket!==revision)return
-  const scores=result.scores.data
-  const matches=prototypes.filter((_,i)=>rows.some((_,r)=>scores[r*prototypes.length+i]>=7))
-  output.textContent=matches.length?tr('extra')+' · '+matches.map(m=>categoryText(m[0])).join(', '):tr('noMore')
- }catch{
-  session=null
-  if(ticket===revision)output.textContent=tr('unavailableCheck')
- }finally{button.disabled=false}
+// Same binary feature vectors and integer matrix as the original Cast + MatMul model.
+function semanticCheck(){
+ const scores=semantic(messageBody(msg.value)).map(similarity)
+ const matches=prototypes.filter((_,i)=>scores.some(row=>row[i]>=7))
+ el('meaning').textContent=matches.length?tr('extra')+' · '+matches.map(m=>categoryText(m[0])).join(', '):tr('noMore')
 }
 el('semantic').onclick=semanticCheck
 const scripts={}
@@ -1238,7 +1279,7 @@ async function scanCanvas(canvas,ctx,qr,stale,language){
  await library('/ocr.js')
  if(stale())return
  const base=new URL('.',location.href).href.slice(0,-1)
- const worker=await Tesseract.createWorker(language,1,{workerPath:base+'/worker.js',corePath:base+'/core',langPath:base,workerBlobURL:false,cacheMethod:'none'})
+ const worker=await Tesseract.createWorker(language,1,{workerPath:base+'/worker.js',corePath:base+'/'+coreFile(),langPath:base,workerBlobURL:false,cacheMethod:'none'})
  try{
   if(stale())return
   const first=(await worker.recognize(canvas,{rotateAuto:true})).data
@@ -1258,10 +1299,7 @@ let imageQueue=Promise.resolve()
 function queuedImage(file,current,language,qr){
  const job=imageQueue.then(async()=>{
   if(current!==revision)return
-  if(!qr&&!await packPromise&&current===revision){
-   packPromise=preparePack()
-   if(!await packPromise)throw Error(tr('packMissing'))
-  }
+  if(!qr&&!await preparePack(language))throw Error(tr('packMissing'))
   if(current===revision)return extract(file,qr,current,language)
  })
  imageQueue=job.catch(()=>{})
@@ -1489,9 +1527,10 @@ globalThis.addEventListener?.('pagehide',stopReading)
 el('language').onchange=()=>{
  const selected=el('incident').value,expanded=el('recovery').open
  lang=Number(el('language').value)
+ document.title=tr('pageTitle')
  refreshPackStatus()
  document.documentElement.lang=['en','ta','hi'][lang]
- for(const key of ['installApp','onceLabel','slowLabel','approx','imageLabel','callIndia','easy','evidenceTitle','evidenceHint','recover','situation','paid','shared','opened','installed','lostSIM','threatened','paste','senderLabel','draft','semantic','urgentCall','footerText','samples','qrLabel','photoLabel','amountLabel','idLabel','localOnly','privateLabel','compareTitle','bank','job','ta','upi','limit','heading','title','intro','report','voice','family','share','help','academy','clear','scan'])el(key).textContent=tr(key)
+ for(const key of ['skip','downloadPack','installApp','onceLabel','slowLabel','approx','imageLabel','callIndia','easy','evidenceTitle','evidenceHint','recover','situation','paid','shared','opened','installed','lostSIM','threatened','paste','senderLabel','draft','semantic','urgentCall','footerText','samples','qrLabel','photoLabel','amountLabel','idLabel','localOnly','privateLabel','compareTitle','bank','job','ta','upi','limit','heading','title','intro','report','voice','family','share','help','academy','clear','scan'])el(key).textContent=tr(key)
  checklist(el('urgent'))
  msg.placeholder=tr('hint')
  question()
@@ -1524,7 +1563,8 @@ if(globalThis.navigator?.serviceWorker&&document.querySelector?.('link[rel=manif
   try{await event.prompt();await event.userChoice}catch{ /* The browser owns installation. */ }
  }
  const ready=()=>{if(sw.controller)el('localOnly').textContent=tr('readyOffline')}
- sw.addEventListener('controllerchange',()=>{packPromise=preparePack()})
+ sw.addEventListener('controllerchange',checkPack)
+ checkPack()
  sw.addEventListener('controllerchange',ready)
  el('language').addEventListener('change',ready)
  sw.register('./sw.js').then(()=>sw.ready).then(ready).catch(()=>{})

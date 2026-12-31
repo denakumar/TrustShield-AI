@@ -77,3 +77,9 @@ assert.ok(promo.flags.some(s=>s.startsWith('Possible bulk')))
 assert.equal(promo.high,false)
 console.log('PASS: identity changes and separate promotional signal')
 delayed().catch(e=>{console.error(e);process.exitCode=1})
+// The former 8-by-3 INT8 matrix has only 256 possible binary inputs.
+for(let mask=0;mask<256;mask++){
+ const x=Array.from({length:8},(_,i)=>(mask>>i)&1)
+ assert.deepEqual(Array.from(c.similarity(x)),[3*x[0]+4*x[1]+x[2],3*x[3]+4*x[4]+x[5],4*x[6]+3*x[7]])
+}
+console.log('PASS: 256 binary vectors match the original intent matrix')

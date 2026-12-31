@@ -10,7 +10,7 @@ if(fresh){
  require('node:child_process').execFileSync(process.execPath,['build.js'],{env:{...process.env,TRUSTSHIELD_TEST_OUTPUT:dir}})
 }
 const files=new Set(fs.readdirSync(dir,{recursive:true}).map(s=>s.replaceAll('\\','/')))
-const requests=[],packs=[]
+const requests=[],packs=[],served=[]
 let disconnected=false
 const server=http.createServer((req,res)=>{
  requests.push(req.method)
@@ -18,7 +18,8 @@ const server=http.createServer((req,res)=>{
  const name=req.url.slice(root.length)||'index.html'
  if(name.endsWith('.traineddata.gz'))packs.push(name)
  if(!req.url.startsWith(root)||!files.has(name)||req.method!=='GET'){res.writeHead(404);return res.end()}
- res.setHeader('Content-Type',name.endsWith('.png')?'image/png':name.endsWith('.svg')?'image/svg+xml':name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('js')?'text/javascript':name.endsWith('json')?'application/manifest+json':name.endsWith('wasm')?'application/wasm':'application/octet-stream')
+ served.push(name)
+ res.setHeader('Content-Type',name.endsWith('.ico')?'image/x-icon':name.endsWith('.png')?'image/png':name.endsWith('.svg')?'image/svg+xml':name.endsWith('html')?'text/html; charset=utf-8':name.endsWith('js')?'text/javascript':name.endsWith('json')?'application/manifest+json':name.endsWith('wasm')?'application/wasm':'application/octet-stream')
  fs.createReadStream(dir+'/'+name).pipe(res)
 })
 async function run(){
@@ -31,6 +32,7 @@ async function run(){
    await page.waitForSelector('#localOnly:has-text("Offline ready")')
    for(const language of ['tam+eng','hin+eng']){
     await page.selectOption('#imageLanguage',language)
+    await page.click('#downloadPack')
     await page.waitForSelector('#packState:has-text("Language ready offline")')
    }
    disconnected=true
@@ -59,7 +61,17 @@ async function run(){
   assert.deepEqual(errors,[])
   await session.detach()
   console.log('PASS: Chromium installability checks')
-  assert.deepEqual(packs,['eng.traineddata.gz'])
+  assert.deepEqual(packs,[])
+  assert.ok(!served.some(f=>/core\/|ocr\.js|worker\.js|onnx|^ort/.test(f)))
+  const initial=served.reduce((total,file)=>total+fs.statSync(dir+'/'+file).size,0)
+  assert.ok(initial<1000000)
+  console.log('PASS: first visit with no OCR or ONNX, static response body bytes',initial)
+  assert.ok(await page.evaluate(async()=>{
+   const path=document.querySelector('link[href$=".ico"]').href
+   const response=await fetch(path)
+   const bytes=new Uint8Array(await response.arrayBuffer())
+   return response.ok&&bytes[2]===1&&bytes[6]===32
+  }))
   await page.selectOption('#language','1')
   assert.equal(await page.inputValue('#imageLanguage'),'eng')
   await page.selectOption('#language','0')
@@ -90,16 +102,32 @@ async function run(){
    return scanScale(4000,4000,2000000)<.36
   }),true)
   disconnected=true;await page.context().setOffline(true)
-  await page.selectOption('#imageLanguage','tam+eng')
-  await page.waitForSelector('#packState:has-text("Connect once")')
+  await page.fill('#msg','Kindly remit the advance')
+  await page.click('#scan')
+  await page.click('#semantic')
+  assert.match(await page.textContent('#meaning'),/Advance payment/)
+  await page.click('#clear')
+  const noModelQR=await QR.toBuffer(require('./merchant-fixtures.json')[0],{width:480})
+  await page.setInputFiles('#qr',{name:'merchant.png',mimeType:'image/png',buffer:noModelQR})
+  await page.waitForSelector('#signals li:has-text("₹49.50")')
+  await page.click('#clear')
+  await page.setInputFiles('#photo',{name:'offline.png',mimeType:'image/png',buffer:noModelQR})
+  await page.waitForSelector('#advice:has-text("Connect once")')
+  await page.click('#clear')
   disconnected=false;await page.context().setOffline(false)
-  await page.selectOption('#imageLanguage','eng')
+  await page.click('#downloadPack')
+  await page.waitForSelector('#packState:has-text("Language ready offline")')
+  assert.deepEqual(packs,['eng.traineddata.gz'])
   for(const code of ['tam','hin']){
    await page.selectOption('#imageLanguage',code+'+eng')
+   await page.click('#downloadPack')
    await page.waitForSelector('#packState:has-text("Language ready offline")')
    assert.equal(packs.at(-1),code+'.traineddata.gz')
   }
   assert.equal(packs.length,3)
+  assert.equal(served.filter(f=>f.startsWith('core/')).length,1)
+  assert.ok(!served.some(f=>/onnx|^ort/.test(f)))
+  console.log('PASS: text, extra check and QR offline before OCR download, one OCR core for all languages')
   disconnected=true;await page.context().setOffline(true)
   await page.reload()
   await page.click('#bank');await page.click('#scan')
