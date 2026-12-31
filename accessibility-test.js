@@ -76,6 +76,18 @@ async function run(){
   await page.evaluate(()=>fixture.queue.at(-1).onend())
   assert.equal(await page.evaluate(()=>fixture.queue.length),n)
   assert.ok(await page.evaluate(()=>fixture.cancelled>=3&&fixture.queue.every(u=>u.voice.localService&&!/000000|PrivateFixture|example.invalid/.test(u.text))))
+  await page.fill('#msg','🚀🎉')
+  await page.click('#scan')
+  await audit()
+  await page.click('#voice')
+  assert.match(await page.evaluate(()=>fixture.queue.at(-1).text),/words or numbers/)
+  await page.click('#upi')
+  await page.fill('#amount','0')
+  await page.click('#scan')
+  await audit()
+  await page.click('#voice')
+  assert.match(await page.evaluate(()=>fixture.queue.at(-1).text),/greater than zero/)
+  await page.click('#clear')
   for(const value of ['Hello','Pay now','Send OTP now']){
    await page.fill('#msg',value);await page.click('#scan');await audit()
   }
@@ -84,7 +96,7 @@ async function run(){
   assert.ok(await page.isVisible('#urgentCall'))
   assert.deepEqual(errors,[])
   assert.deepEqual([...violations],[])
-  console.log('PASS: 6 axe scans, keyboard, forced colors, voice selection, cancellation and privacy')
+  console.log('PASS: 8 axe scans, keyboard, forced colors, voice selection, cancellation and privacy')
  }finally{await browser?.close();server.close()}
 }
 run().catch(error=>{console.error(error);process.exitCode=1})

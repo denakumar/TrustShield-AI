@@ -15,6 +15,8 @@ async function run(){
    return route.continue()
   })
   await page.goto(origin)
+  await require('./qa-browser')(page)
+  await page.reload()
   await page.fill('#msg','See the exam timetable at https://campus.example')
   await page.click('#scan')
   assert.equal(await page.getAttribute('#panel','data-state'),'none')

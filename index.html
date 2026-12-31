@@ -137,7 +137,7 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 <label for="sender" id="senderLabel">Sender number or ID (optional)</label>
 <input id="sender" autocapitalize="off" maxlength="32" autocomplete="off" spellcheck="false">
 
-<details id="compare"><summary id="compareTitle">Compare expected UPI details</summary><div class="tools"><label><span id="idLabel">Expected UPI ID</span><input id="recipient" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="name@bank"></label><label><span id="amountLabel">Expected ₹</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00"></label></div>
+<details id="compare"><summary id="compareTitle">Compare expected UPI details</summary><div class="tools"><label><span id="idLabel">Expected UPI ID</span><input id="recipient" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="name@bank"></label><label><span id="amountLabel">Expected ₹</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="100.00"></label></div>
 <label id="onceChoice"><input type="checkbox" id="once"><span id="onceLabel">I expect a one-time payment</span></label></details>
 <nav><button id="scan">Analyze →</button><button id="clear">Clear</button></nav>
 <nav class="samples"><span id="samples">Try a sample</span> <button id="bank">Bank alert</button><button id="job">Job offer</button><button id="ta">Tanglish</button><button id="upi">UPI mismatch</button></nav></section>
@@ -168,7 +168,7 @@ mark{background:#ffdf94;color:#472500;font-weight:700;text-decoration:underline}
 <div id="privacy" hidden><button id="semantic">Check for other warning signs</button><p id="meaning" role="status"></p><details id="previewDraft"><summary id="draft">Preview before sharing</summary><label id="privateLabel" for="masked">Some details are hidden. Check for names, codes and links before sharing.</label><textarea id="masked" spellcheck="false" readonly rows="4"></textarea><button id="copy">Copy draft</button></details></div><p id="limit">Scams can go undetected. If someone asks for money from a new number, call them on a number you already know.</p></aside></main>
 <div class="links"><details class="emergency"><summary id="help">Already paid? Get help in India</summary><ol id="urgent"></ol><nav><a href="tel:1930">1930</a><a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in ↗</a></nav></details>
 <details><summary id="academy">Scam Academy</summary><p id="prompt"></p><nav><button id="yes"></button><button id="no"></button></nav><p id="answer" role="status"></p><button id="next" hidden>Next question</button></details>
-</div><footer>v1.1.1 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
+</div><footer>v1.1.2 · <span id="footerText">Checks run on your device. No uploads or saved history. Detection can miss scams and personal details. Never rely on a scan alone.</span></footer>
 <script id="engine">
 
 // Strip only standalone forwarding notices and structured export prefixes.
@@ -250,11 +250,12 @@ function payment(raw,expected='',amount='',once=false){
  const valid=n=>/^(?:0|[1-9]\d{0,8})(?:\.\d{1,2})?$/.test(n)&&Number(n)>0
  if(!/^[\w.-]+@[a-z\d.-]+$/i.test(id||'')||fields.has('cu')&&fields.get('cu')!=='INR'||price!==undefined&&!valid(price))throw Error('Check the UPI ID, INR currency and amount.')
  if(expected.trim()&&id.toLowerCase()!==expected.trim().toLowerCase())warnings.push('Recipient differs from the expected UPI ID.')
+ const amountError=(key,message)=>Object.assign(new Error(message),{field:'amount',key})
  const supplied=amount.trim()
  const entered=supplied.replace(/^₹\s*/,'')
- if(entered.includes(',')&&!/^(?:[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d?(?:,\d{2})+,\d{3})(?:\.\d{1,2})?$/.test(entered))throw Error('Invalid amount grouping.')
+ if(entered.includes(',')&&!/^(?:[1-9]\d{0,2}(?:,\d{3})+|[1-9]\d?(?:,\d{2})+,\d{3})(?:\.\d{1,2})?$/.test(entered))throw amountError('amountGrouping','Invalid amount grouping.')
  amount=entered.replace(/,/g,'')
- if(supplied&&!valid(amount))throw Error('Expected amount must be positive, with at most two decimal places.')
+ if(supplied&&!valid(amount))throw amountError('amountRule','Expected amount must be positive, with at most two decimal places.')
  if(price&&amount.trim()&&Number(price)!==Number(amount))warnings.push('Amount differs from your expectation.')
  const claimed=fields.get('pn')||''
  const institutional=/electricity board|customer care|sbi support|government|income tax|water board|municipal|traffic police|parivahan/i.test(claimed.normalize('NFKC').replace(/[\u200b-\u200f]/g,''))
@@ -544,27 +545,55 @@ function routineTip(text){
     /^gift cards? (?:is|are) (?:available|in stock) at (?:the |our )?(?:bookshop|bookstore|store|counter|shop)$/.test(s)||
     /^(?:புத்தக |முதல் |இரண்டாம் )?பரிசு (?:பெற்றதற்கு|வென்றதற்கு) (?:மனமார்ந்த )?வாழ்த்துகள்$/u.test(s))return 'caution'
 }
+// Negation covers coordinated actions only when every part is a prohibition.
+// Keep questions, exceptions and new imperatives available to the risk checks.
+function preventionClause(value){
+ const s=value.trim().toLowerCase().replace(/’/g,"'")
+ const lead=/^(?:(?:please )?(?:do not|don't|dont|never|no one should)(?: ever)?|(?:(?:your|our|the|a|any) )?(?:banks?|bank employees?|bank staff|we|sbi|hdfc|icici) (?:will never|would never|never|does not|do not|won't) (?:ask|asks|request)(?: you| customers)? to) /
+ if(lead.test(s)){
+  const parts=s.replace(lead,'').split(/\s+(?:and|or|nor)\s+/)
+  return parts.every((part,i)=>{
+   const item=part.replace(/^(?:to |do not |never )/,'')
+   const action=/^(?:share|send|tell|give|enter|forward|provide|disclose|reveal|transfer|pay) /
+   if(!i&&!action.test(item))return false
+   return /^(?:(?:your|their|the|any|a|my) )?(?:(?:atm|upi|card|bank|banking|account|net banking) )?(?:otps?|pins?|cvv|passwords?|passcodes?|verification code|security code|one[ -]time (?:code|password)|money|cash|funds|ஓடிபி|கடவுச்சொல்|ओटीपी|पासवर्ड|पिन)(?: (?:with|to) (?:anyone|anybody|others|strangers|anyone else))?$/.test(item.replace(action,''))
+  })
+ }
+ if(/^(?:आपका |हमारा )?बैंक कभी (?:भी )?(?:आपसे )?(?:ओटीपी|otp|पासवर्ड|पिन) (?:साझा करने को |बताने को )?नहीं (?:कहेगा|पूछता|मांगता|माँगता)(?: है)?$/.test(s))return true
+ if(/^(?:உங்கள் )?வங்கி (?:ஒருபோதும் )?(?:ஓடிபி|otp|கடவுச்சொல்)(?:யை|ஐ)? (?:பகிர|சொல்ல) (?:ஒருபோதும் )?கேட்காது$/.test(s))return true
+ return s.split(/\s+(?:और|या|அல்லது|மற்றும்)\s+/).every(part=>
+  /^(?:अपना |अपने )?(?:पैसे|ओटीपी|otp|पिन|पासवर्ड) (?:साझा )?(?:न|मत) (?:भेजें|भेजो|करें|बताएं|बताएँ|दें)$/.test(part)||
+  /^(?:உங்கள் )?(?:பணம்|ஓடிபி|otp|கடவுச்சொல்)(?:யை|ஐ)? (?:பகிராதீர்கள்|அனுப்பாதீர்கள்|சொல்லாதீர்கள்)$/.test(part))
+}
+function meaningful(text){
+ return /[\p{L}\p{Nd}]/u.test(text.replace(/[0-9]\uFE0F?\u20E3|\p{Extended_Pictographic}/gu,''))
+}
 function analyze(raw,sender=''){
- const original=messageBody(raw).normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g,'')
+ const body=messageBody(raw)
+ const original=body.normalize('NFKC').replace(/[\u200b-\u200f\ufeff]/g,'')
  const text=original.replace(/[^\S\r\n]+/g,' ')
+ if(!meaningful(body))return {insufficient:true,category:'Insufficient information',flags:[],masked:'',high:false,reason:''}
  const tests=[
  [/\b(?:urgent|immediately|within \d+ minutes?|block(?:ed)?|suspend(?:ed)?|arrest|expire today)\b|உடனே|तुरंत/i,'Pressure or threats can rush your decision.'],
  [/\b(?:pay|deposit|transfer|registration fee|processing fee|scan (?:a |the )?qr|panam anupu)\b|செலுத்த|भुगतान/i,'A payment request needs independent verification.'],
  [/guaranteed (?:return|profit)|lottery|prize|job offer|refund|work from home/i,'An offer or reward may be used as bait.'],
  [/https?:\/\/|www\.|bit\.ly\//i,'A link is present. Its destination has not been verified.']]
  const detection=text.replace(/\b[o0][\s.-]*t[\s.-]*p\b/gi,'OTP').replace(/\bs[\s.]*h[\s.]*[a@][\s.]*r[\s.]*e\b/gi,'share')
- const clauses=detection.split(/[.!?;\n,।]|\b(?:but|however|instead)\b/i)
+ const clauses=detection.split(/[.!?;\n,।]|\b(?:but|however|instead)\b/i).filter(part=>part.trim())
+ const actionable=clauses.filter(part=>!preventionClause(part))
+ const actionText=actionable.join(' ')
  const safeAdvice=/\b(?:never|do not|don't|dont|no one should)\s+(?:ever\s+)?(?:share|send|tell|give|enter|reveal|forward|provide)|வேண்டாம்|பகிராத|சொல்லாத|அனுப்பாத|मत\s+(?:भेज|बता|दे)|(?:^|\s)न\s+(?:बत|भेज|दें)|नहीं\s+(?:बत|भेज)|\b(?:vendam|koodathu|kudathu|pannath\w*|sollath\w*)\b/i
  const asks=/\b(?:send|share|tell|give|reply|enter|forward|reveal|provide|confirm|sollu\w*|anup\w*)\b|சொல்|அனுப்ப|கூற|தெரிவி|बताओ|बता[एइ]|भेज|साझा करें|डालें/gi
  const secret=/\b(?:o[\s.-]*t[\s.-]*p|one.time (?:code|password)|upi pin|password|cvv|verification code|security code|six digits|pin)\b|ஓடிபி|கடவுச்சொ|ரகசிய எண்|ओटीपी|पासवर्ड|पिन/i
  // The Tamil noun for password contains the same letters as the verb "tell".
  const actionCount=s=>(s.replace(/கடவுச்சொல்/g,'').match(asks)||[]).length
- const active=clauses.filter(s=>!safeAdvice.test(s)||actionCount(s)>1).join(' ')
- const request=clauses.some(s=>secret.test(s.replace(/\bi (?:will|shall) send (?:you )?(?:an? |the )?otp\b/gi,'').replace(/\bi(?: will|'ll)\s+send you (?:the |my )?wi[ -]?fi password\b/gi,''))&&actionCount(s)>(safeAdvice.test(s)?1:0))
+ const active=actionable.filter(s=>!safeAdvice.test(s)||actionCount(s)>1).join(' ')
+ const followUp=clauses.some((s,i)=>i>0&&/^\s*(?:please\s+)?(?:send|share|forward|tell|give|provide)\s+(?:me\s+|us\s+)?(?:it|that code|the code)\b/i.test(s)&&secret.test(clauses[i-1]))
+ const request=followUp||actionable.some(s=>secret.test(s.replace(/\bi (?:will|shall) send (?:you )?(?:an? |the )?otp\b/gi,'').replace(/\bi(?: will|'ll)\s+send you (?:the |my )?wi[ -]?fi password\b/gi,''))&&actionCount(s)>(safeAdvice.test(s)?1:0))
  const inducement=/\b(?:remote access|gift cards?|guaranteed returns?|double (?:your )?money|safe account|share (?:your )?screen|upfront|advance fee|release fee|collect request|panam anup\w*|advance kudu|fees venum|kaasu anup\w*)\b|முன்பணம்|இரட்டிப்பு|பணம் அனுப்ப|பரிசு பெற|திரையை பகிர|பணம் மாற்ற|गिरफ्तार|दोगुना|पहले पैस|शुल्क जमा|फीस भेज|स्क्रीन शेयर|इनाम [पल]/i.test(active)
  const receipt=/\b(?:credited|processed|received|receipt|successful|confirmed|paid|completed|refunded|credit aagiduchu|transfer panniten)\b|செலுத்திய|பெறப்பட்டது|भुगतान सफल/i.test(text)&&!/\b(?:pay|click|send|enter|verify|immediately|urgent)\b|https?:|உடனே|तुरंत/i.test(text)
  const contextOnly=/\b(?:school|college|university|office|class|doctor|hospital|workplace|sports|railway|train|bus|ticket|road|available|letters|weather)\b|மருத்துவ|பள்ளி|डॉक्टर|विद्यालय/i.test(text)&&!request&&!/\b(?:pay|send|transfer|deposit|login|verify|install|claim|card|click|activate|fee|password|otp|scan)\b|भुगतान|पैसे|பணம்/i.test(text)
- const flags=tests.filter(([r],i)=>r.test(text)&&!(contextOnly&&i===2)&&!(receipt&&(i===1||i===2))).map(t=>t[1])
+ const flags=tests.filter(([r],i)=>r.test(i===1?actionText:text)&&!(contextOnly&&i===2)&&!(receipt&&(i===1||i===2))).map(t=>t[1])
  if(request) flags.unshift('Someone appears to be asking for a secret code or password.')
  if(inducement)flags.push('An offer or instruction may be steering you into a risky action.')
  const matches=learned(active)
@@ -613,15 +642,22 @@ function analyze(raw,sender=''){
  const high=!lesson&&!casual&&(request||impersonation||flags.length>=2||(!routineNotice&&!routine&&!receipt&&!contextOnly&&matches.length>=3)||Boolean(pattern?.strong))
  if(pattern&&!flags.length)flags.push(pattern.reason)
  if(high&&!flags.length)flags.push('Model · experimental pattern match')
- const notice=!high&&flags.length===1?candidate:undefined
+ const advisory=clauses.length>0&&!high&&!pattern&&!flags.length&&!actionable.length
+ const notice=advisory?'safetyAdvice':!high&&flags.length===1?candidate:undefined
  if(notice)flags.pop()
- const category=pattern?.category||(request?'Credential request':impersonation?'Possible impersonation':flags.length?'Other warning':'No warning signs')
+ const category=advisory?'Safety advisory':pattern?.category||(request?'Credential request':impersonation?'Possible impersonation':flags.length?'Other warning':'No warning signs')
  const masked=maskMore(original).replace(/\b(password|pin|otp)\s*[:=]\s*\S+/gi,'$1 [hidden]').replace(/(?:https?:\/\/|www\.)\S+/gi,'[link]').replace(/[\w.+-]+@[\w.-]+/g,'[address]').replace(/(?:[\p{L}\d-]+\.)+[\p{L}]{2,}(?:[/?#]\S*)?/gu,'[link]').replace(/\b[A-Z]{5}\d{4}[A-Z]\b/gi,'[ID]').replace(/\d(?:[ -]?\d){3,}/g,'[number]')
  return {flags,masked,high,category,notice,reason:pattern?.reason||''}
 }
 </script>
 <script>
 const words={
+ safetyAdvice:['This reads like safety advice. Keep your codes private and verify any follow-up request independently.','இது பாதுகாப்பு அறிவுரை போல உள்ளது. ரகசியக் குறியீடுகளைப் பகிராதீர்கள். அடுத்த கோரிக்கையைத் தனியாகச் சரிபாருங்கள்.','यह सुरक्षा सलाह लगती है। अपने कोड गुप्त रखें और किसी भी अगले अनुरोध की अलग से पुष्टि करें।'],
+ insufficient:['Insufficient information','போதுமான தகவல் இல்லை','जानकारी अपर्याप्त है'],
+ moreText:['Enter a message with words or numbers to analyze.','ஆய்வு செய்ய சொற்கள் அல்லது எண்கள் உள்ள செய்தியை உள்ளிடுங்கள்.','जाँच के लिए शब्दों या अंकों वाला संदेश दर्ज करें।'],
+ amountInvalid:['Invalid expected amount','எதிர்பார்க்கும் தொகை தவறானது','अपेक्षित राशि अमान्य है'],
+ amountRule:['Please enter an amount greater than zero. Use at most two decimal places.','தொகை பூஜ்ஜியத்தை விட அதிகமாக இருக்க வேண்டும். அதிகபட்சமாக இரண்டு தசம இடங்கள் மட்டுமே அனுமதிக்கப்படும்.','राशि शून्य से अधिक होनी चाहिए। दशमलव के बाद अधिकतम दो अंक दर्ज करें।'],
+ amountGrouping:['Check the commas in the expected amount or enter it without commas.','தொகையில் காற்புள்ளிகளைச் சரிபார்க்கவும் அல்லது அவற்றை நீக்கவும்.','राशि में कॉमा की जगह जाँचें या बिना कॉमा के राशि दर्ज करें।'],
  noticeLink:['This link has not been verified. Check the notice on the organization’s own site.','இணைப்பு சரிபார்க்கப்படவில்லை. நிறுவனத்தின் இணையதளத்தில் அறிவிப்பைப் பாருங்கள்.','लिंक की पुष्टि नहीं हुई है। संस्था की अपनी वेबसाइट पर सूचना देखें।'],
  noticeQR:['Confirm the QR with staff. Stop if it asks for payment or a PIN.','QR குறியீட்டை ஊழியரிடம் உறுதி செய்யுங்கள். பணம் அல்லது PIN கேட்டால் நிறுத்துங்கள்.','कर्मचारी से QR की पुष्टि करें। पैसे या PIN माँगने पर रुकें।'],
  noticePay:['Confirm the amount and recipient using your existing records before paying.','செலுத்தும் முன் உங்கள் பதிவுகளில் தொகையையும் பெறுநரையும் சரிபாருங்கள்.','भुगतान से पहले अपने रिकॉर्ड से रकम और प्राप्तकर्ता की पुष्टि करें।'],
@@ -922,7 +958,20 @@ function imageAdvice(){
  }
  el('advice').textContent+=' '+tr(imageReview.uncertain?'uncertainImage':'original')
 }
+function validation(field,title,tip){
+ reportTip=tip
+ if(field==='amount')el('compare').open=true
+ el(field).setAttribute('aria-invalid','true')
+ el(field).setAttribute('aria-describedby','advice')
+ el('level').textContent=tr(title)
+ el('advice').textContent=tr(tip)
+ reveal()
+}
 function reset(){
+ for(const field of [msg,el('amount')]){
+  field.removeAttribute?.('aria-invalid')
+  field.removeAttribute?.('aria-describedby')
+ }
  cancelPixels?.()
  el('excerpt').replaceChildren()
  el('evidence').hidden=true
@@ -968,7 +1017,8 @@ el('scan').onclick=()=>{
  const body=messageBody(msg.value)
  if(!body){el('advice').textContent=tr('enter');msg.focus();return}
  if(paymentKind(msg.value))return showPayment(body)
- const {flags,high,masked,category,reason,notice}=analyze(msg.value,el('sender').value||'')
+ const {flags,high,masked,category,reason,notice,insufficient}=analyze(msg.value,el('sender').value||'')
+ if(insufficient)return validation('msg','insufficient','moreText')
  if(flags.length){
   evidence(masked)
   el('category').textContent=tr('patternLabel')+' · '+categoryText(category)+(!lang&&reason&&!flags.includes(reason)?' — '+reason:'')
@@ -1000,7 +1050,9 @@ function showPayment(value){
   }
   reportTip='reviewPay'
   el('advice').textContent=tr(reportTip)
- }catch(e){reportTip='verifyFields';risk('check');el('level').textContent=tr('invalid');el('advice').textContent=paymentKind(value)==='BharatQR'?tr('badQR'):lang?tr('verifyFields'):e.message}
+ }catch(e){
+  if(e.field==='amount')return validation('amount','amountInvalid',e.key)
+  reportTip='verifyFields';risk('check');el('level').textContent=tr('invalid');el('advice').textContent=paymentKind(value)==='BharatQR'?tr('badQR'):lang?tr('verifyFields'):e.message}
  imageAdvice()
  reveal()
 }
@@ -1294,6 +1346,10 @@ el('share').onclick=async()=>{
 // Fixed, short spoken summaries for devices with only a local English voice.
 // Never pass the message, QR payload, account details or highlighted excerpts to speech.
 const phonetic={
+ safetyAdvice:['Paadhukaappu arivurai. Ragasiyamaana kuriyidugalai pagiraatheenga.','Suraksha salaah. Apne code gupt rakhein.'],
+ moreText:['Sorkal alladhu engal ulla seithiyai ullidunga.','Shabdon ya ankon waala sandesh daalein.'],
+ amountRule:['Thogai poojjiyathai vida adhigamaaga irukkanum. Pullikku pin irandu ilakkangal mattum.','Rakam shoonya se zyada ho. Dashamlav ke baad do ank tak daalein.'],
+ amountGrouping:['Thogaiyai comma illaamal ullidunga.','Rakam bina comma ke daalein.'],
  taskTip:['Review panam pera kattanam seluthaatheenga.','Review ki kamaai ke liye paise mat dein.'],
  loanTip:['Contacts, photos pagiraatheenga.','Contacts ya photos ki permission mat dein.'],
  powerTip:['Pazhaiya bill il ulla ennai azhaikkavum.','Puraane bill ke number par call karein.'],

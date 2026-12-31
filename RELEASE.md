@@ -1,4 +1,8 @@
-# TrustShield AI 1.1.1 release checks
+# TrustShield AI 1.1.2 release checks
+
+Run `node qa-regression.js` for advisory, mixed request, input and payment cases. The Chrome suite exercises the six UI reproductions, validation reset and a simulated family share. Run `npx playwright install firefox webkit` and `node qa-browser.js` for the same targeted checks on two more browser engines. OS share sheets and voice quality still require real-device testing.
+
+## Version 1.1.1 results
 
 ## Context precision
 

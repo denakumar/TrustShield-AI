@@ -21,6 +21,8 @@ jobs:
         env:
           TRUSTSHIELD_BROWSER: chrome
 
+      - run: npx playwright install --with-deps firefox webkit
+      - run: node qa-browser.js
       - run: node build.js
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

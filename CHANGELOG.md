@@ -1,6 +1,12 @@
 # TrustShield AI release history
 
-## 1.1.1 · Candidate
+## 1.1.2 · QA candidate
+
+- BUG-01 and BUG-02 recognize bank advisories and compound prohibitions while checking follow-up requests separately.
+- BUG-03 and BUG-04 stop punctuation and emoji alone from producing a reassuring verdict.
+- BUG-05 and BUG-06 identify expected amount errors separately from malformed payment links. English, Tamil and Hindi guidance is available in the report and read-aloud controls.
+
+## 1.1.1 · Published
 
 - Reduce generic warnings for narrowly defined schedules, event information, workplace notices and routine expense reminders.
 - Keep guidance for unverified links, payments, app installation and QR codes in English, Hindi and Tamil.

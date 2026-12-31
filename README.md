@@ -2,7 +2,11 @@
 
 [Open TrustShield AI](https://denakumar.github.io/TrustShield-AI/)
 
-## v1.1.1 · Release candidate
+## v1.1.2 · QA candidate
+
+The scanner distinguishes common bank safety reminders and coordinated prohibitions from requests for credentials. Symbol-only messages ask for more information. Expected amount errors are shown next to the report in the selected language. Blank amounts remain optional.
+
+## v1.1.1 · Published
 
 Some routine notices, such as school timetables and in-person registration instructions, now receive contextual guidance without triggering a generic warning. Always verify the destination independently. The scanner does not open links or establish their ownership.
 
